@@ -90,7 +90,7 @@ export function DocumentCard({
           </p>
         </div>
       </div>
-      // Inside the DocumentCard return statement:
+
       <div className="flex items-center space-x-2 shrink-0">
         <Button
           variant="ghost"
