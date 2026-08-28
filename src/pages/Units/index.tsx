@@ -78,22 +78,22 @@ export default function Units() {
   if (isError || !units) return <ErrorState title="Failed to load units" onRetry={refetch} />;
 
   return (
-    <div className="space-y-6 pb-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 transition-colors">Units</h1>
+    <div className="flex flex-col h-full space-y-4 pb-2">
+      <div className="flex justify-between items-center shrink-0">
+        <h1 className="text-2xl font-bold text-gray-950 dark:text-slate-100 transition-colors">Units</h1>
         <Button onClick={() => handleOpenForm()} className="bg-blue-600 hover:bg-blue-700 text-white">
           <Plus className="h-4 w-4 mr-2" /> Add Unit
         </Button>
       </div>
 
-      <Card className="flex flex-col shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
-        <div className="flex-1 overflow-x-auto">
+      <Card className="flex flex-col flex-1 min-h-0 shadow-sm border-gray-200 dark:border-slate-700">
+        <div className="flex-1 overflow-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50/80 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700 shadow-sm">
-                <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Name</TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Date</TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Actions</TableHead>
+              <TableRow className="bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 shadow-sm">
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Name</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Date</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -103,22 +103,22 @@ export default function Units() {
                 </TableRow>
               ) : (
                 paginatedUnits.map((unit) => (
-                  <TableRow key={unit.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
-                    <TableCell className="py-5 align-middle text-center font-semibold text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                  <TableRow key={unit.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60 transition-colors">
+                    <TableCell className="py-3 text-center align-middle whitespace-nowrap">
                       <div className="flex items-center justify-center space-x-2">
-                        <span>{unit.name}</span>
+                        <span className="font-medium text-sm text-gray-900 dark:text-slate-100">{unit.name}</span>
                         {unit.isProtected && (
-                          <Badge variant="default" className="bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 text-[10px] px-1.5 py-0 border border-gray-200 dark:border-slate-700">Protected</Badge>
+                          <Badge variant="default" className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[9px] px-1.5 py-0 border border-slate-200 dark:border-slate-700">Protected</Badge>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(unit.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell className="py-5 align-middle text-center whitespace-nowrap">
-                      <div className="flex justify-center items-center gap-2">
-                        <Button variant="ghost" className="h-9 px-3 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(unit)}>
+                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(unit.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="py-3 text-center align-middle whitespace-nowrap">
+                      <div className="flex justify-center items-center gap-1.5">
+                        <Button variant="ghost" size="sm" className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(unit)}>
                           <Edit className="mr-1.5 h-4 w-4" /> Edit
                         </Button>
-                        <Button variant="ghost" className="h-9 px-3 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={unit.isProtected} onClick={() => handleOpenDelete(unit)}>
+                        <Button variant="ghost" size="sm" className="h-8 px-2.5 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={unit.isProtected} onClick={() => handleOpenDelete(unit)}>
                           <Trash2 className="mr-1.5 h-4 w-4" /> Delete
                         </Button>
                       </div>
@@ -130,7 +130,9 @@ export default function Units() {
           </Table>
         </div>
         {!isLoading && !isError && totalPages > 1 && (
-          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+          <div className="shrink-0">
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+          </div>
         )}
       </Card>
 
