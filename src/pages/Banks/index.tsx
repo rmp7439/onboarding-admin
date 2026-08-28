@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Edit, Trash2, Plus } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/Table";
 import { Button } from "../../components/ui/Button";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { Pagination } from "../../components/ui/Pagination";
 import { BankFormDialog, DeleteBankDialog } from "./components/Dialogs";
 import { useBanks, useCreateBank, useUpdateBank, useDeleteBank } from "../../hooks/useBanks";
 import { useToast } from "../../hooks/useToast";
+
+const ITEMS_PER_PAGE = 5;
 
 export default function Banks() {
   const { data: banks, isLoading, isError, refetch } = useBanks();
@@ -21,6 +24,8 @@ export default function Banks() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedBank, setSelectedBank] = useState<{ id: string; name: string } | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleOpenForm = (bank?: any) => { setSelectedBank(bank || null); setApiError(null); setFormOpen(true); };
   const handleOpenDelete = (bank: any) => { setSelectedBank(bank); setDeleteOpen(true); };
@@ -49,6 +54,18 @@ export default function Banks() {
     });
   };
 
+  const banksList = banks || [];
+  const totalPages = Math.ceil(banksList.length / ITEMS_PER_PAGE) || 1;
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [banksList.length, currentPage, totalPages]);
+
+  const paginatedBanks = banksList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
   if (isLoading) return (
     <div className="space-y-6">
       <div className="flex justify-between items-center"><Skeleton className="h-10 w-48" /><Skeleton className="h-10 w-32" /></div>
@@ -67,8 +84,8 @@ export default function Banks() {
         </Button>
       </div>
 
-      <Card className="shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
-        <div className="overflow-x-auto">
+      <Card className="flex flex-col shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
+        <div className="flex-1 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50/80 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700 shadow-sm">
@@ -78,12 +95,12 @@ export default function Banks() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {banks.length === 0 ? (
+              {banksList.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={3} className="text-center py-10 text-gray-500 dark:text-slate-400">No banks found.</TableCell>
                 </TableRow>
               ) : (
-                banks.map((bank) => (
+                paginatedBanks.map((bank) => (
                   <TableRow key={bank.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
                     <TableCell className="py-5 align-middle text-center font-semibold text-gray-900 dark:text-slate-100 whitespace-nowrap">{bank.name}</TableCell>
                     <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(bank.createdAt).toLocaleDateString()}</TableCell>
@@ -103,6 +120,9 @@ export default function Banks() {
             </TableBody>
           </Table>
         </div>
+        {!isLoading && !isError && totalPages > 1 && (
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+        )}
       </Card>
 
       <BankFormDialog open={formOpen} onOpenChange={setFormOpen} bank={selectedBank} onSave={handleSaveBank} isLoading={createMutation.isPending || updateMutation.isPending} error={apiError} />

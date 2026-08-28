@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Edit, Trash2, Plus, Key } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/Table";
@@ -6,10 +6,13 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { Pagination } from "../../components/ui/Pagination";
 import { UserFormDialog, DeleteUserDialog, ResetPasswordDialog, type UserFormValues } from "./components/Dialogs";
 import { useUsers, useCreateUser, useUpdateUser, useDeleteUser, useAssignUnits, useResetPassword } from "../../hooks/useUsers";
 import { useToast } from "../../hooks/useToast";
 import { type User } from "../../types/user";
+
+const ITEMS_PER_PAGE = 5;
 
 export default function Users() {
   const { data: users, isLoading, isError, refetch } = useUsers();
@@ -26,6 +29,8 @@ export default function Users() {
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleOpenForm = (user?: User) => { setSelectedUser(user || null); setApiError(null); setFormOpen(true); };
   const handleOpenDelete = (user: User) => { setSelectedUser(user); setDeleteOpen(true); };
@@ -81,6 +86,16 @@ export default function Users() {
   };
 
   const filteredUsers = users?.filter(user => user.name !== "Developer") || [];
+  const totalPages = Math.ceil(filteredUsers.length / ITEMS_PER_PAGE) || 1;
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [filteredUsers.length, currentPage, totalPages]);
+
+  const paginatedUsers = filteredUsers.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   if (isLoading) return (
     <div className="space-y-6">
@@ -100,8 +115,8 @@ export default function Users() {
         </Button>
       </div>
 
-      <Card className="shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
-        <div className="overflow-x-auto">
+      <Card className="flex flex-col shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
+        <div className="flex-1 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50/80 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700 shadow-sm">
@@ -119,7 +134,7 @@ export default function Users() {
                   <TableCell colSpan={6} className="text-center py-10 text-gray-500 dark:text-slate-400">No users found.</TableCell>
                 </TableRow>
               ) : (
-                filteredUsers.map((user) => (
+                paginatedUsers.map((user) => (
                   <TableRow key={user.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
                     <TableCell className="py-5 align-middle text-center font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">{user.userId}</TableCell>
                     <TableCell className="py-5 align-middle text-center font-semibold text-gray-900 dark:text-slate-100 whitespace-nowrap">
@@ -158,6 +173,9 @@ export default function Users() {
             </TableBody>
           </Table>
         </div>
+        {!isLoading && !isError && totalPages > 1 && (
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+        )}
       </Card>
 
       <UserFormDialog open={formOpen} onOpenChange={setFormOpen} user={selectedUser} onSave={handleSaveUser} isLoading={createMutation.isPending || updateMutation.isPending || assignUnitsMutation.isPending} error={apiError} />

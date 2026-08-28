@@ -12,7 +12,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { useActivityLogs } from "../../hooks/useActivityLogs";
 
 export default function ActivityLogs() {
-  const [filters, setFilters] = useState({ page: 1, limit: 10, search: "", action: "" });
+  const [filters, setFilters] = useState({ page: 1, limit: 5, search: "", action: "" });
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedChanges, setSelectedChanges] = useState<any[] | null>(null);
 
@@ -120,7 +120,7 @@ export default function ActivityLogs() {
           </Table>
         </div>
 
-        {data?.logs && data.logs.length > 0 && (
+        {data?.pages > 1 && (
           <Pagination
             currentPage={data.currentPage || filters.page}
             totalPages={data.pages || 1}
