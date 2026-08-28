@@ -89,7 +89,7 @@ export default function Banks() {
     </div>
   );
   
-  if (isError || !banks) return <ErrorState onRetry={refetch} title="Failed to load banks"/>;
+  if (isError || !banks) return <ErrorState title="Failed to load banks" onRetry={refetch} />;
 
   return (
     <div className="flex flex-col h-full space-y-4 pb-2">
@@ -103,7 +103,12 @@ export default function Banks() {
       <div className="bg-white dark:bg-slate-900 p-3 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex items-center gap-4 transition-colors shrink-0">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400"/>
-          <Input className="pl-9 h-9" onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search banks..." value={searchQuery}/>
+          <Input 
+            placeholder="Search banks..." 
+            className="pl-9 h-9" 
+            value={searchQuery} 
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
       </div>
 
@@ -112,7 +117,7 @@ export default function Banks() {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 shadow-sm">
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-left">Bank Name</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Bank Name</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-48">Created Date</TableHead>
                 <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-48">Actions</TableHead>
               </TableRow>
@@ -125,14 +130,14 @@ export default function Banks() {
               ) : (
                 paginatedBanks.map((bank) => (
                   <TableRow className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700" key={bank.id}>
-                    <TableCell className="py-3 text-left align-middle font-medium text-sm text-gray-900 dark:text-slate-100 whitespace-normal break-words">{bank.name}</TableCell>
+                    <TableCell className="py-3 text-center align-middle font-medium text-sm text-gray-900 dark:text-slate-100 whitespace-normal break-words">{bank.name}</TableCell>
                     <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap w-48">{new Date(bank.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap w-48">
                       <div className="flex justify-center items-center gap-1.5">
-                        <Button className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(bank)} size="sm" variant="ghost">
+                        <Button variant="ghost" size="sm" className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(bank)}>
                           <Edit className="mr-1.5 h-4 w-4"/> Edit
                         </Button>
-                        <Button className="h-8 px-2.5 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenDelete(bank)} size="sm" variant="ghost">
+                        <Button variant="ghost" size="sm" className="h-8 px-2.5 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenDelete(bank)}>
                           <Trash2 className="mr-1.5 h-4 w-4"/> Delete
                         </Button>
                       </div>
@@ -150,8 +155,8 @@ export default function Banks() {
         )}
       </Card>
 
-      <BankFormDialog bank={selectedBank} error={apiError} isLoading={createMutation.isPending || updateMutation.isPending} onOpenChange={setFormOpen} onSave={handleSaveBank} open={formOpen}/>
-      <DeleteBankDialog isLoading={deleteMutation.isPending} onConfirm={handleDeleteBank} onOpenChange={setDeleteOpen} open={deleteOpen}/>
+      <BankFormDialog open={formOpen} onOpenChange={setFormOpen} bank={selectedBank} onSave={handleSaveBank} isLoading={createMutation.isPending || updateMutation.isPending} error={apiError} />
+      <DeleteBankDialog open={deleteOpen} onOpenChange={setDeleteOpen} onConfirm={handleDeleteBank} isLoading={deleteMutation.isPending} />
     </div>
   );
 }
