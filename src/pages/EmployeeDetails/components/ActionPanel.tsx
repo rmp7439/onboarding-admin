@@ -47,7 +47,7 @@ export function ActionPanel({
   const navigate = useNavigate();
   const deleteMutation = useDeleteEmployee();
 
-  const canDelete = user?.username === "dev" || user?.username === "nikhil";
+  const canDelete = user?.role === "DEV" || user?.role === "SUPER_ADMIN";
 
   const handleDelete = () => {
     setDeleteError(null);

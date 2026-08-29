@@ -8,7 +8,7 @@ import { Input } from "../../components/ui/Input";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { Pagination } from "../../components/ui/Pagination";
-import { UserFormDialog, DeleteUserDialog, ResetPasswordDialog, type UserFormValues } from "./components/Dialogs";
+import { UserFormDialog, DeleteUserDialog, ResetPasswordDialog, ViewUnitsDialog, type UserFormValues } from "./components/Dialogs";
 import { useUsers, useCreateUser, useUpdateUser, useDeleteUser, useAssignUnits, useResetPassword } from "../../hooks/useUsers";
 import { useToast } from "../../hooks/useToast";
 import { type User } from "../../types/user";
@@ -28,6 +28,7 @@ export default function Users() {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const [viewUnitsOpen, setViewUnitsOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   
@@ -47,6 +48,7 @@ export default function Users() {
   const handleOpenForm = (user?: User) => { setSelectedUser(user || null); setApiError(null); setFormOpen(true); };
   const handleOpenDelete = (user: User) => { setSelectedUser(user); setDeleteOpen(true); };
   const handleOpenResetPassword = (user: User) => { setSelectedUser(user); setApiError(null); setResetPasswordOpen(true); };
+  const handleOpenViewUnits = (user: User) => { setSelectedUser(user); setViewUnitsOpen(true); };
 
   const extractError = (err: any) => err?.response?.data?.error || err.message || "An unexpected error occurred.";
 
@@ -68,7 +70,7 @@ export default function Users() {
         onError: (err) => setApiError(extractError(err))
       });
     } else {
-      createMutation.mutate(userData, {
+      createMutation.mutate(userData as any, {
         onSuccess: (newUser) => {
           assignUnitsMutation.mutate({ id: newUser.id, unitIds }, {
             onSuccess: () => { toast("User created and units assigned successfully", "success"); setFormOpen(false); },
@@ -95,6 +97,40 @@ export default function Users() {
       onSuccess: () => { toast("Password reset successfully.", "success"); setResetPasswordOpen(false); },
       onError: (err) => setApiError(extractError(err))
     });
+  };
+
+  const renderAssignedUnits = (user: User) => {
+    const count = user.units?.length || 0;
+
+    if (count === 0) {
+      return <span className="text-sm text-gray-400 dark:text-slate-500 italic">No units</span>;
+    }
+    
+    if (count === 1) {
+      return <span className="text-sm font-medium text-gray-700 dark:text-slate-300">{user.units![0].unit.name}</span>;
+    }
+
+    if (count <= 3) {
+      const names = user.units!.map(u => u.unit.name).join(', ');
+      return (
+        <button 
+          onClick={() => handleOpenViewUnits(user)}
+          className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline text-center transition-colors whitespace-normal break-words max-w-[250px]"
+          title="Click to view all assigned units"
+        >
+          {names}
+        </button>
+      );
+    }
+
+    return (
+      <button
+        onClick={() => handleOpenViewUnits(user)}
+        className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-900/30 px-2.5 py-0.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors border border-blue-200 dark:border-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+      >
+        {count} Units
+      </button>
+    );
   };
 
   const filteredUsers = users?.filter(user => user.name !== "Developer") || [];
@@ -145,18 +181,17 @@ export default function Users() {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 shadow-sm">
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">User ID</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Name</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Contact</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Status</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Assigned Units</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Actions</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-[15%]">User ID</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-[20%]">Name</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-[20%]">Contact</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-[25%]">Assigned Units</TableHead>
+                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 h-10 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap w-[20%]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {searchedUsers.length === 0 ? (
                 <TableRow>
-                  <TableCell className="text-center py-10 text-gray-500 dark:text-slate-400" colSpan={6}>No users found.</TableCell>
+                  <TableCell className="text-center py-10 text-gray-500 dark:text-slate-400" colSpan={5}>No users found.</TableCell>
                 </TableRow>
               ) : (
                 paginatedUsers.map((user) => (
@@ -171,13 +206,8 @@ export default function Users() {
                       </div>
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">{user.mobile}</TableCell>
-                    <TableCell className="py-3 text-center align-middle whitespace-nowrap">
-                      <div className="flex justify-center">
-                        <Badge className="text-[10px] px-2 py-0.5" variant={user.active ? "success" : "destructive"}>{user.active ? "Active" : "Inactive"}</Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 max-w-[250px] truncate whitespace-nowrap">
-                      {user.units && user.units.length > 0 ? user.units.map((u) => u.unit.name).join(", ") : <span className="text-gray-400 dark:text-slate-500 italic">None</span>}
+                    <TableCell className="py-3 text-center align-middle px-4">
+                      {renderAssignedUnits(user)}
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap">
                       <div className="flex justify-center items-center gap-1.5">
@@ -208,6 +238,7 @@ export default function Users() {
       <UserFormDialog error={apiError} isLoading={createMutation.isPending || updateMutation.isPending || assignUnitsMutation.isPending} onOpenChange={setFormOpen} onSave={handleSaveUser} open={formOpen} user={selectedUser}/>
       <DeleteUserDialog isLoading={deleteMutation.isPending} onConfirm={handleDeleteUser} onOpenChange={setDeleteOpen} open={deleteOpen}/>
       <ResetPasswordDialog error={apiError} isLoading={resetPasswordMutation.isPending} onConfirm={handleResetPassword} onOpenChange={setResetPasswordOpen} open={resetPasswordOpen} user={selectedUser}/>
+      <ViewUnitsDialog open={viewUnitsOpen} onOpenChange={setViewUnitsOpen} user={selectedUser} />
     </div>
   );
 }

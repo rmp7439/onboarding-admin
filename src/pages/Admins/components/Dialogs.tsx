@@ -12,7 +12,6 @@ import {
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
 import { Label } from "../../../components/ui/Label";
-import { Select } from "../../../components/ui/Select";
 import { AlertCircle } from "lucide-react";
 
 // --- 1. Create / Edit Admin Form ---
@@ -26,13 +25,9 @@ const adminSchema = z
         "Only letters, numbers, underscores and hyphens are allowed",
       )
       .trim(),
-
     name: z.string().min(1, "Name is required").trim(),
-
     password: z.string().optional(),
     confirmPassword: z.string().optional(),
-
-    active: z.boolean(),
   })
   .refine(
     (data) => {
@@ -70,7 +65,6 @@ export function AdminFormDialog({
     register,
     handleSubmit,
     reset,
-    setValue,
     formState: { errors },
   } = useForm<AdminFormValues>({
     resolver: zodResolver(adminSchema),
@@ -79,7 +73,6 @@ export function AdminFormDialog({
       name: "",
       password: "",
       confirmPassword: "",
-      active: true,
     },
   });
 
@@ -90,14 +83,12 @@ export function AdminFormDialog({
           ? {
               name: admin.name,
               username: admin.username,
-              active: admin.active,
               password: "",
               confirmPassword: "",
             }
           : {
               name: "",
               username: "",
-              active: true,
               password: "",
               confirmPassword: "",
             },
@@ -169,20 +160,6 @@ export function AdminFormDialog({
                 </p>
               )}
             </div>
-          </div>
-
-          <div className="space-y-2 border-t border-gray-100 dark:border-slate-700 pt-4 mt-2">
-            <Label htmlFor="active">Status</Label>
-
-            <Select
-              id="active"
-              defaultValue={admin?.active ? "true" : "true"}
-              disabled={isLoading}
-              onChange={(e) => setValue("active", e.target.value === "true")}
-            >
-              <option value="true">Active</option>
-              <option value="false">Disabled</option>
-            </Select>
           </div>
 
           {error && (
@@ -310,11 +287,13 @@ export function ResetAdminPasswordDialog({
             <div className="space-y-1">
               <Label className="text-gray-500 dark:text-slate-400">Name</Label>
               <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                {admin.name === "System Admin" ? "Developer" : admin.name}
+                {admin.name} {/* <-- Simplified: directly render the name */}
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-gray-500 dark:text-slate-400">Username</Label>
+              <Label className="text-gray-500 dark:text-slate-400">
+                Username
+              </Label>
               <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
                 {admin.username}
               </div>

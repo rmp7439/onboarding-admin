@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Navigate } from "react-router-dom";
 import { Edit, Trash2, Plus, Key } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/Table";
@@ -7,10 +8,12 @@ import { Button } from "../../components/ui/Button";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { useToast } from "../../hooks/useToast";
+import { useAuth } from "../../hooks/useAuth";
 import { useAdmins, useCreateAdmin, useUpdateAdmin, useDeleteAdmin, useResetAdminPassword } from "../../hooks/useAdmins";
 import { AdminFormDialog, DeleteAdminDialog, ResetAdminPasswordDialog, type AdminFormValues } from "./components/Dialogs";
 
 export default function Admins() {
+  const { user } = useAuth();
   const { data: admins, isLoading, isError, refetch } = useAdmins();
   const { toast } = useToast();
 
@@ -24,6 +27,10 @@ export default function Admins() {
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [selectedAdmin, setSelectedAdmin] = useState<any>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  if (user?.role !== "DEV" && user?.role !== "SUPER_ADMIN") {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const extractError = (err: any) => err?.response?.data?.error || err.message || "An unexpected error occurred.";
 
@@ -39,7 +46,9 @@ export default function Admins() {
   const handleSaveAdmin = (data: AdminFormValues) => {
     setApiError(null);
     if (!selectedAdmin && !data.password) { setApiError("Password is required to create a new admin."); return; }
-    const payload = { name: data.name, username: data.username, active: data.active, password: data.password };
+    
+    // Removed `active` from the payload
+    const payload = { name: data.name, username: data.username, password: data.password };
     if (!payload.password) delete payload.password;
 
     if (selectedAdmin) {
@@ -97,7 +106,7 @@ export default function Admins() {
                 <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Username</TableHead>
                 <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Name</TableHead>
                 <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Role</TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Status</TableHead>
+                {/* Removed Status TableHead here */}
                 <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Created On</TableHead>
                 <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Actions</TableHead>
               </TableRow>
@@ -105,43 +114,46 @@ export default function Admins() {
             <TableBody>
               {!admins || admins.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-gray-500 dark:text-slate-400">No admins found.</TableCell>
+                  <TableCell colSpan={5} className="text-center py-10 text-gray-500 dark:text-slate-400">No admins found.</TableCell>
                 </TableRow>
               ) : (
-                admins.map((admin: any) => (
-                  <TableRow key={admin.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
-                    <TableCell className="py-5 align-middle text-center font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">{admin.username}</TableCell>
-                    <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">
-                      {admin.name === "System Admin" ? "Developer" : admin.name}
-                    </TableCell>
-                    <TableCell className="py-5 align-middle text-center whitespace-nowrap">
-                      <div className="flex justify-center">
-                        <Badge variant={admin.role === "DEV" ? "default" : "success"} className={admin.role === "DEV" ? "bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-400 border border-purple-200 dark:border-purple-800" : ""}>
-                          {admin.role === "DEV" ? "DEV (Owner)" : "ADMIN"}
-                        </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-5 align-middle text-center whitespace-nowrap">
-                      <div className="flex justify-center">
-                        <Badge variant={admin.active ? "success" : "destructive"}>{admin.active ? "Active" : "Disabled"}</Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(admin.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell className="py-5 align-middle text-center whitespace-nowrap">
-                      <div className="flex justify-center items-center gap-2">
-                        <Button variant="ghost" className="h-9 px-3 text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={admin.role === "DEV" || admin.username === "nikhil"} onClick={() => { setSelectedAdmin(admin); setResetPasswordOpen(true); }}>
-                          <Key className="mr-1.5 h-4 w-4" /> Reset Pwd
-                        </Button>
-                        <Button variant="ghost" className="h-9 px-3 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={admin.role === "DEV" || admin.username === "nikhil"} onClick={() => handleOpenForm(admin)}>
-                          <Edit className="mr-1.5 h-4 w-4" /> Edit
-                        </Button>
-                        <Button variant="ghost" className="h-9 px-3 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={admin.role === "DEV" || admin.username === "nikhil"} onClick={() => { setSelectedAdmin(admin); setDeleteOpen(true); }}>
-                          <Trash2 className="mr-1.5 h-4 w-4" /> Delete
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
+                admins.map((admin: any) => {
+                  const isProtected = admin.role === "DEV" || admin.role === "SUPER_ADMIN";
+                  
+                  return (
+                    <TableRow key={admin.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
+                      <TableCell className="py-5 align-middle text-center font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">{admin.username}</TableCell>
+                      <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">
+                        {admin.name}
+                      </TableCell>
+                      <TableCell className="py-5 align-middle text-center whitespace-nowrap">
+                        <div className="flex justify-center">
+                          <Badge 
+                            variant={admin.role === "DEV" ? "default" : admin.role === "SUPER_ADMIN" ? "warning" : "success"} 
+                            className={admin.role === "DEV" ? "bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-400 border border-purple-200 dark:border-purple-800" : ""}
+                          >
+                            {admin.role === "DEV" ? "DEVELOPER" : admin.role === "SUPER_ADMIN" ? "SUPER ADMIN" : "ADMIN"}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      {/* Removed Status TableCell here */}
+                      <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(admin.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell className="py-5 align-middle text-center whitespace-nowrap">
+                        <div className="flex justify-center items-center gap-2">
+                          <Button variant="ghost" className="h-9 px-3 text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={isProtected} onClick={() => { setSelectedAdmin(admin); setResetPasswordOpen(true); }}>
+                            <Key className="mr-1.5 h-4 w-4" /> Reset Pwd
+                          </Button>
+                          <Button variant="ghost" className="h-9 px-3 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={isProtected} onClick={() => handleOpenForm(admin)}>
+                            <Edit className="mr-1.5 h-4 w-4" /> Edit
+                          </Button>
+                          <Button variant="ghost" className="h-9 px-3 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={isProtected} onClick={() => { setSelectedAdmin(admin); setDeleteOpen(true); }}>
+                            <Trash2 className="mr-1.5 h-4 w-4" /> Delete
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>

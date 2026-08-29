@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
 import { Label } from "../../../components/ui/Label";
-import { Select } from "../../../components/ui/Select";
 import { AlertCircle, Loader2, Search } from "lucide-react";
 import { type User } from "../../../types/user";
 import { useUnits } from "../../../hooks/useUnits";
@@ -21,7 +20,6 @@ const userSchema = z.object({
   mobile: z.string().regex(/^[6-9]\d{9}$/, "Please enter a valid 10-digit mobile number."),
   password: z.string().optional(),
   confirmPassword: z.string().optional(),
-  active: z.boolean(),
   unitIds: z.array(z.string()) 
 }).refine((data) => {
   if (data.password && data.password !== data.confirmPassword) {
@@ -47,7 +45,7 @@ export function UserFormDialog({
 
   const { register, handleSubmit, reset, control, formState: { errors } } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
-    defaultValues: { userId: "", name: "", mobile: "", password: "", confirmPassword: "", active: true, unitIds: [] }
+    defaultValues: { userId: "", name: "", mobile: "", password: "", confirmPassword: "", unitIds: [] }
   });
 
   useEffect(() => {
@@ -57,7 +55,6 @@ export function UserFormDialog({
         userId: user.userId,
         name: user.name, 
         mobile: user.mobile, 
-        active: user.active, 
         password: "",
         confirmPassword: "",
         unitIds: user.units?.map(u => u.unit.id) || []
@@ -65,7 +62,6 @@ export function UserFormDialog({
         userId: "",
         name: "", 
         mobile: "", 
-        active: true, 
         password: "",
         confirmPassword: "",
         unitIds: []
@@ -117,15 +113,7 @@ export function UserFormDialog({
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-gray-100 dark:border-slate-700 pt-4 mt-2">
-            <Label htmlFor="active">Status</Label>
-            <Select id="active" {...register("active")} disabled={isLoading} onChange={(e) => reset(prev => ({ ...prev, active: e.target.value === 'true' }))}>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
+          <div className="space-y-2 pt-4 border-t border-gray-100 dark:border-slate-700">
             <Label>Assign Units</Label>
             {isLoadingUnits ? (
               <div className="flex items-center justify-center p-4"><Loader2 className="h-5 w-5 animate-spin text-gray-400 dark:text-slate-500" /></div>
@@ -297,7 +285,6 @@ export function ResetPasswordDialog({
       </DialogHeader>
       <DialogContent className="space-y-4">
         <form id="reset-password-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          
           <div className="grid grid-cols-2 gap-4 pb-2 border-b border-gray-100 dark:border-slate-700">
             <div className="space-y-1">
               <Label className="text-gray-500 dark:text-slate-400">Name</Label>
@@ -334,6 +321,80 @@ export function ResetPasswordDialog({
         <Button type="submit" form="reset-password-form" isLoading={isLoading} disabled={!isValid}>
           Reset Password
         </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 4. VIEW UNITS DIALOG
+// ---------------------------------------------------------------------------
+
+export function ViewUnitsDialog({
+  open, onOpenChange, user
+}: {
+  open: boolean; onOpenChange: (open: boolean) => void; user: User | null;
+}) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (open) setSearchQuery("");
+  }, [open]);
+
+  if (!user) return null;
+
+  const units = user.units || [];
+  const showSearch = units.length > 3;
+
+  const filteredUnits = units.filter(u => 
+    u.unit.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const sortedUnits = [...filteredUnits].sort((a, b) => 
+    a.unit.name.localeCompare(b.unit.name)
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogHeader>
+        <DialogTitle>Assigned Units</DialogTitle>
+      </DialogHeader>
+      <DialogContent className="space-y-4">
+        <div className="space-y-1 pb-4 border-b border-gray-100 dark:border-slate-800">
+          <div className="font-semibold text-gray-900 dark:text-slate-100">{user.name}</div>
+          <div className="text-sm text-gray-500 dark:text-slate-400">
+            {units.length} unit{units.length !== 1 ? 's' : ''} assigned
+          </div>
+        </div>
+
+        {showSearch && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-slate-400 z-10" />
+            <Input
+              placeholder="Search assigned units..."
+              className="pl-9"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        )}
+
+        <div className="max-h-[50vh] overflow-y-auto space-y-1.5 pr-2">
+          {units.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-slate-400 italic">No units assigned.</p>
+          ) : sortedUnits.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-slate-400">No matching units found.</p>
+          ) : (
+            sortedUnits.map((u) => (
+              <div key={u.unit.id} className="px-3 py-2.5 bg-gray-50 dark:bg-slate-800/50 border border-gray-100 dark:border-slate-700 rounded-md text-sm font-medium text-gray-800 dark:text-slate-200">
+                {u.unit.name}
+              </div>
+            ))
+          )}
+        </div>
+      </DialogContent>
+      <DialogFooter>
+        <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
       </DialogFooter>
     </Dialog>
   );

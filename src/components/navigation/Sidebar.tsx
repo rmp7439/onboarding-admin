@@ -9,7 +9,7 @@ const navItems = [
   { path: "/users", label: "Users", icon: UserCog },
   { path: "/units", label: "Units", icon: Building2 },
   { path: "/banks", label: "Banks", icon: Landmark },
-  { path: "/admins", label: "Admins", icon: ShieldAlert, role: "DEV" },
+  { path: "/admins", label: "Admins", icon: ShieldAlert, roles: ["DEV", "SUPER_ADMIN"] },
   { path: "/logs", label: "Activity Logs", icon: History }, 
 ];
 
@@ -20,9 +20,7 @@ export default function Sidebar() {
     <aside className="w-64 h-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex flex-col hidden md:flex shrink-0 overflow-hidden transition-colors duration-200">
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
-          const isStealthDev = user?.username === "nikhil" && item.role === "DEV";
-          if (item.role && user?.role !== item.role && !isStealthDev) return null;
-
+          if (item.roles && user?.role && !item.roles.includes(user.role)) return null;
           return (
             <NavLink
               key={item.path}
