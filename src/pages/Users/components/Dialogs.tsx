@@ -344,7 +344,7 @@ export function ViewUnitsDialog({
   if (!user) return null;
 
   const units = user.units || [];
-  const showSearch = units.length > 3;
+  const showSearch = units.length >= 5;
 
   const filteredUnits = units.filter(u => 
     u.unit.name.toLowerCase().includes(searchQuery.toLowerCase())

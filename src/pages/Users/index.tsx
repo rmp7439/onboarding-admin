@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Edit, Trash2, Plus, Key, Search } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/Table";
@@ -14,6 +14,72 @@ import { useToast } from "../../hooks/useToast";
 import { type User } from "../../types/user";
 
 const ITEMS_PER_PAGE = 5;
+
+// Component to handle responsive assigned units display
+function AssignedUnitsCell({ user, onViewClick }: { user: User; onViewClick: () => void }) {
+  const count = user.units?.length || 0;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [fits, setFits] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (count === 0 || count >= 4) return;
+    
+    const container = containerRef.current;
+    const textNode = textRef.current;
+    if (!container || !textNode) return;
+
+    const observer = new ResizeObserver(() => {
+      const availableWidth = container.clientWidth;
+      const requiredWidth = textNode.scrollWidth + 4; // Adding a 4px safety buffer
+      setFits(requiredWidth <= availableWidth);
+    });
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [count, user.units]);
+
+  if (count === 0) {
+    return <span className="text-sm text-gray-500 dark:text-slate-400">No units</span>;
+  }
+
+  const InteractiveButton = () => (
+    <button
+      onClick={onViewClick}
+      className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-900/30 px-2.5 py-0.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors border border-blue-200 dark:border-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+    >
+      {count} {count === 1 ? "Unit" : "Units"}
+    </button>
+  );
+
+  if (count >= 4) {
+    return <InteractiveButton />;
+  }
+
+  const text = user.units!.map(u => u.unit.name).join(", ");
+  
+  return (
+    <div ref={containerRef} className="relative w-full flex items-center justify-center min-h-[28px]">
+      <span 
+        ref={textRef} 
+        className="absolute invisible whitespace-nowrap text-sm font-medium"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+      
+      {fits === null ? (
+        <InteractiveButton />
+      ) : fits ? (
+        <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+          {text}
+        </span>
+      ) : (
+        <InteractiveButton />
+      )}
+    </div>
+  );
+}
 
 export default function Users() {
   const { data: users, isLoading, isError, refetch } = useUsers();
@@ -99,40 +165,6 @@ export default function Users() {
     });
   };
 
-  const renderAssignedUnits = (user: User) => {
-    const count = user.units?.length || 0;
-
-    if (count === 0) {
-      return <span className="text-sm text-gray-400 dark:text-slate-500 italic">No units</span>;
-    }
-    
-    if (count === 1) {
-      return <span className="text-sm font-medium text-gray-700 dark:text-slate-300">{user.units![0].unit.name}</span>;
-    }
-
-    if (count <= 3) {
-      const names = user.units!.map(u => u.unit.name).join(', ');
-      return (
-        <button 
-          onClick={() => handleOpenViewUnits(user)}
-          className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline text-center transition-colors whitespace-normal break-words max-w-[250px]"
-          title="Click to view all assigned units"
-        >
-          {names}
-        </button>
-      );
-    }
-
-    return (
-      <button
-        onClick={() => handleOpenViewUnits(user)}
-        className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-900/30 px-2.5 py-0.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors border border-blue-200 dark:border-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
-      >
-        {count} Units
-      </button>
-    );
-  };
-
   const filteredUsers = users?.filter(user => user.name !== "Developer") || [];
   const searchedUsers = filteredUsers.filter((user) => 
     user.userId.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
@@ -207,7 +239,7 @@ export default function Users() {
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">{user.mobile}</TableCell>
                     <TableCell className="py-3 text-center align-middle px-4">
-                      {renderAssignedUnits(user)}
+                      <AssignedUnitsCell user={user} onViewClick={() => handleOpenViewUnits(user)} />
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap">
                       <div className="flex justify-center items-center gap-1.5">
