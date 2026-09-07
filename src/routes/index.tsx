@@ -13,8 +13,13 @@ import Units from "../pages/Units/index";
 import NotFound from "../pages/NotFound";
 import ActivityLogs from "../pages/ActivityLogs";
 import Banks from "../pages/Banks";
+import PrivacyPolicy from "../pages/PrivacyPolicy"; 
 
 export const router = createBrowserRouter([
+  {
+    path: "/privacy-policy",
+    element: <PrivacyPolicy />,
+  },
   {
     element: <PublicRoute />,
     children: [
