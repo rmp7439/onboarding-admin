@@ -11,7 +11,12 @@ export const downloadEmployeeSelfie = async (employeeId: string): Promise<Blob> 
 };
 
 export const downloadMergedDocument = async (employeeId: string, type: string): Promise<Blob> => {
-  const response = await apiClient.get(`/employee/${employeeId}/document/${type}/merged`, { 
+  // Gracefully route to the ALL endpoint without restructuring the whole UI hook
+  const url = type === 'ALL' 
+    ? `/employee/${employeeId}/documents/all/merged` 
+    : `/employee/${employeeId}/document/${type}/merged`;
+    
+  const response = await apiClient.get(url, { 
     responseType: 'blob' 
   });
   return response.data;
