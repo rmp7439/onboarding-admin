@@ -53,6 +53,7 @@ export const getEmployeeById = async (
       firstName: emp.firstName,
       surname: emp.surname,
       fatherName: emp.fatherName,
+      motherName: emp.motherName,
       husbandName: emp.husbandName,
       gender: emp.gender,
       bloodGroup: emp.bloodGroup,

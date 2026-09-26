@@ -30,6 +30,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
         firstName: employee.personalInfo?.firstName || "",
         surname: employee.personalInfo?.surname || "",
         fatherName: employee.personalInfo?.fatherName || "",
+        motherName: employee.personalInfo?.motherName || "",
         husbandName: employee.personalInfo?.husbandName || "",
         gender: employee.personalInfo?.gender?.toUpperCase() || "",
         bloodGroup: employee.personalInfo?.bloodGroup || "",
@@ -99,6 +100,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
               <div className="space-y-1"><Label>First Name</Label><Input {...register("firstName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Surname</Label><Input {...register("surname")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Father's Name</Label><Input {...register("fatherName")} disabled={isLoading} /></div>
+              <div className="space-y-1"><Label>Mother's Name</Label><Input {...register("motherName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Husband's Name</Label><Input {...register("husbandName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Date of Birth</Label><Input type="date" {...register("dateOfBirth")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Mobile Number</Label><Input {...register("mobile")} disabled={isLoading} maxLength={10} /></div>
