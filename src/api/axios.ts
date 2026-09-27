@@ -1,8 +1,18 @@
 import axios from 'axios';
 import { getToken, removeToken } from '../services/authService';
 
+const getBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (import.meta.env.PROD) {
+    console.warn("VITE_API_URL is not set. Defaulting to relative '/api'. Ensure Vercel or your hosting environment defines VITE_API_URL=<backend_url>/api");
+  }
+  return '/api';
+};
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -22,7 +32,6 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // TASK 9: Handle network failures / backend unavailability gracefully
     if (!error.response) {
       return Promise.reject(new Error("Network unavailable. Please check your connection."));
     }

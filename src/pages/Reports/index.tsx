@@ -58,13 +58,6 @@ export default function Reports() {
     <div className="space-y-6 pb-8">
       <FilterPanel filters={filters} setFilters={setFilters} onApply={() => setAppliedFilters(filters)} onReset={handleReset} />
 
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm flex items-center justify-between transition-colors">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Filter Results</h2>
-        <div className="text-gray-600 dark:text-slate-400 font-medium">
-          {!hasValidFilter ? "No filter applied" : `Found ${reportEmployees.length} employee${reportEmployees.length !== 1 ? "s" : ""}`}
-        </div>
-      </div>
-
       {!isLoading && hasValidFilter && reportEmployees.length === 0 ? (
         <ReportEmptyState />
       ) : (

@@ -205,15 +205,12 @@ export default function EmployeeDetails() {
           </InfoCard>
 
           <InfoCard title="Personal Information">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <DetailRow label="Father's Name" value={personalInfo?.fatherName || "-"} />
               <DetailRow label="Mother's Name" value={personalInfo?.motherName || "-"} />
               {personalInfo?.gender === "Female" && (
                 <DetailRow label="Husband's Name" value={personalInfo?.husbandName || "-"} />
               )}
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <DetailRow
                 label="Date of Birth"
                 value={formatDisplayDate(personalInfo?.dob)}

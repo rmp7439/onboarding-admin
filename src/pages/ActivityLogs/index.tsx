@@ -12,6 +12,19 @@ import { ErrorState } from "../../components/ui/ErrorState";
 import { Pagination } from "../../components/ui/Pagination";
 import { useActivityLogs } from "../../hooks/useActivityLogs";
 
+const getRoleLabel = (role: string) => {
+  switch (role) {
+    case "DEV":
+      return "Developer";
+    case "SUPER_ADMIN":
+      return "Super Admin";
+    case "ADMIN":
+      return "Admin";
+    default:
+      return role;
+  }
+};
+
 export default function ActivityLogs() {
   const [filters, setFilters] = useState({ page: 1, limit: 5, search: "", action: "" });
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -78,9 +91,9 @@ export default function ActivityLogs() {
                     <TableCell className="py-3 text-center align-middle">
                       <div className="flex flex-col items-center justify-center space-y-1">
                         <div className="font-medium text-sm text-gray-900 dark:text-slate-100">
-                          {log.actorRole === "DEV" ? "Developer" : log.actorName}
+                          {log.actorName}
                         </div>
-                        <Badge className="text-[9px] px-1.5 py-0">{log.actorRole}</Badge>
+                        <Badge className="text-[9px] px-1.5 py-0">{getRoleLabel(log.actorRole)}</Badge>
                       </div>
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap">
