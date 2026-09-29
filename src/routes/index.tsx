@@ -14,6 +14,7 @@ import NotFound from "../pages/NotFound";
 import ActivityLogs from "../pages/ActivityLogs";
 import Banks from "../pages/Banks";
 import PrivacyPolicy from "../pages/PrivacyPolicy"; 
+import Updates from "../pages/Updates";
 
 export const router = createBrowserRouter([
   {
@@ -51,6 +52,10 @@ export const router = createBrowserRouter([
           {
             path: "employees/:id",
             element: <EmployeeDetails />,
+          },
+          {
+            path: "updates", 
+            element: <Updates />,
           },
           {
             path: "reports",

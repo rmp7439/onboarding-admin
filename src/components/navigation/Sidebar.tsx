@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, FileBarChart, UserCog, Building2, ShieldAlert, History, Landmark } from "lucide-react";
+import { LayoutDashboard, Users, FileBarChart, UserCog, Building2, ShieldAlert, History, Landmark, ClipboardEdit } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 
 const navItems = [
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/employees", label: "Employees", icon: Users },
+  { path: "/updates", label: "Updates", icon: ClipboardEdit },
   { path: "/reports", label: "Reports", icon: FileBarChart },
   { path: "/users", label: "Users", icon: UserCog },
   { path: "/units", label: "Units", icon: Building2 },
