@@ -15,7 +15,7 @@ import { useUpdateEmployeeStatus, useReturnEmployeeForCorrection } from "../../h
 import { useToast } from "../../hooks/useToast";
 import { type EmployeeStatus } from "../../types/employee";
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 10;
 
 export default function Employees() {
   const navigate = useNavigate();
@@ -53,6 +53,7 @@ export default function Employees() {
   const setSearchQuery = (val: string) => updateParams("search", val);
   const setJoiningDate = (val: string) => updateParams("date", val);
   const setStatusFilter = (val: string) => updateParams("status", val);
+  const setUnitFilter = (val: string) => updateParams("unit", val);
   const setCurrentPage = (val: number) => updateParams("page", val.toString());
 
   useEffect(() => {
@@ -123,6 +124,8 @@ export default function Employees() {
         setJoiningDate={setJoiningDate} 
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
+        unitFilter={unitFilter}
+        setUnitFilter={setUnitFilter}
         onRefresh={handleRefresh} 
       />
 
