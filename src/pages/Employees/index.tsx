@@ -116,7 +116,7 @@ export default function Employees() {
   const handleRefresh = () => { setSearchParams({}, { replace: true }); setDebouncedSearch(""); refetch(); };
 
   return (
-    <div className="flex flex-col h-full space-y-4 pb-2">
+    <div className="flex flex-col space-y-4 pb-8">
       <EmployeeFilters 
         searchQuery={searchQuery} 
         setSearchQuery={setSearchQuery} 
@@ -129,8 +129,8 @@ export default function Employees() {
         onRefresh={handleRefresh} 
       />
 
-      <Card className="flex flex-col min-h-0 shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
-        <div className="overflow-auto min-h-0">
+      <Card className="flex flex-col shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700">
+        <div className="overflow-x-auto">
           {isLoading ? (
             <LoadingSkeleton />
           ) : isError ? (
