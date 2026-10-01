@@ -2,12 +2,15 @@ import { RefreshCw, Search, CalendarDays } from "lucide-react";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { Label } from "../../../components/ui/Label";
+import { Select } from "../../../components/ui/Select";
 
 interface EmployeeFiltersProps {
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   joiningDate: string;
   setJoiningDate: (val: string) => void;
+  statusFilter: string;
+  setStatusFilter: (val: string) => void;
   onRefresh: () => void;
 }
 
@@ -16,13 +19,15 @@ export function EmployeeFilters({
   setSearchQuery,
   joiningDate,
   setJoiningDate,
+  statusFilter,
+  setStatusFilter,
   onRefresh,
 }: EmployeeFiltersProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 p-4 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex items-end justify-between gap-4 transition-colors">
-      <div className="flex flex-1 items-end gap-4">
+    <div className="bg-white dark:bg-slate-900 p-4 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex items-end justify-between gap-4 transition-colors shrink-0">
+      <div className="flex flex-1 items-end gap-4 flex-wrap">
         
-        <div className="space-y-2 w-96">
+        <div className="space-y-2 min-w-[200px] flex-1 max-w-sm">
           <Label htmlFor="search">Employee Code</Label>
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
@@ -36,7 +41,7 @@ export function EmployeeFilters({
           </div>
         </div>
 
-        <div className="space-y-2 w-96">
+        <div className="space-y-2 w-48">
           <Label htmlFor="date">Date of Joining</Label>
           <div className="relative">
             <CalendarDays className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
@@ -50,9 +55,24 @@ export function EmployeeFilters({
           </div>
         </div>
 
+        <div className="space-y-2 w-48">
+          <Label htmlFor="status">Filter</Label>
+          <Select
+            id="status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="ALL">All Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="RETURNED_FOR_CORRECTION">Returned</option>
+          </Select>
+        </div>
+
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0">
         <Button 
           variant="outline" 
           onClick={onRefresh} 
