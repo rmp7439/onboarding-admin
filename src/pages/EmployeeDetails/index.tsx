@@ -185,7 +185,11 @@ export default function EmployeeDetails() {
                 />
                 <DetailRow
                   label="Name"
-                  value={`${personalInfo?.firstName || ""} ${personalInfo?.surname || ""}`}
+                  value={personalInfo?.firstName || "-"}
+                />
+                <DetailRow
+                  label="Surname"
+                  value={personalInfo?.surname || "-"}
                 />
                 <DetailRow label="Unit" value={employmentInfo?.unit || "-"} />
                 <DetailRow

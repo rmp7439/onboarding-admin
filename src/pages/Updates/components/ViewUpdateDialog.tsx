@@ -157,10 +157,14 @@ export function ViewUpdateDialog({
               <h3 className="font-semibold text-gray-900 dark:text-slate-100 border-b border-gray-100 dark:border-slate-800 pb-2">
                 Employee Information
               </h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <DetailRow
                   label="Name"
-                  value={`${request.firstName} ${request.surname}`}
+                  value={request.firstName || "-"}
+                />
+                <DetailRow
+                  label="Surname"
+                  value={request.surname || "-"}
                 />
                 <DetailRow
                   label="Employee Code"
