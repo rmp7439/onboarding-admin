@@ -159,7 +159,7 @@ export function ViewUpdateDialog({
               </h3>
               <div className="grid grid-cols-3 gap-4">
                 <DetailRow
-                  label="Name"
+                  label="Name as per Aadhaar"
                   value={request.firstName || "-"}
                 />
                 <DetailRow

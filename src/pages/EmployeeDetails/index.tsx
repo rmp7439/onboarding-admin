@@ -184,7 +184,7 @@ export default function EmployeeDetails() {
                   value={employmentInfo?.code || "-"}
                 />
                 <DetailRow
-                  label="Name"
+                  label="Name as per Aadhaar"
                   value={personalInfo?.firstName || "-"}
                 />
                 <DetailRow
