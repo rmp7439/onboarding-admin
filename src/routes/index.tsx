@@ -7,6 +7,7 @@ import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 import Employees from "../pages/Employees";
 import EmployeeDetails from "../pages/EmployeeDetails";
+import EmployeeDocuments from "../pages/EmployeeDocuments";
 import Reports from "../pages/Reports";
 import Users from "../pages/Users";
 import Units from "../pages/Units/index";
@@ -52,6 +53,10 @@ export const router = createBrowserRouter([
           {
             path: "employees/:id",
             element: <EmployeeDetails />,
+          },
+          {
+            path: "employees/:id/documents",
+            element: <EmployeeDocuments />,
           },
           {
             path: "updates", 
