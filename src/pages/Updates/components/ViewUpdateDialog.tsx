@@ -116,7 +116,15 @@ export function ViewUpdateDialog({
     }
     if (updateCategory === "AADHAR_DETAILS") {
       return (
-        <DetailRow label="New Aadhaar Number" value={updateData.aadhaar} />
+        <div className="grid grid-cols-2 gap-4">
+          <DetailRow label="New Aadhaar Number" value={updateData.aadhaar} />
+          <DetailRow
+            label="Name as per Aadhaar"
+            value={updateData.nameAsPerAadhaar}
+          />
+          <DetailRow label="Date of Birth" value={updateData.dob} />
+          <DetailRow label="Address" value={updateData.address} />
+        </div>
       );
     }
     if (updateCategory === "OTHER_UPDATES") {
@@ -127,6 +135,20 @@ export function ViewUpdateDialog({
     return (
       <DetailRow label="Requested Data" value={JSON.stringify(updateData)} />
     );
+  };
+
+  const getSlotLabel = (slotId: string | null, docType: string) => {
+    if (!slotId) return docType.replace(/_/g, " ");
+    const map: Record<string, string> = {
+      aadhaar_front: "Aadhar Front Photo",
+      aadhaar_back: "Aadhar Back Photo",
+      other_1: "Other 1",
+      other_2: "Other 2",
+      other_3: "Other 3",
+      other_4: "Other 4",
+      other_5: "Other 5",
+    };
+    return map[slotId] || slotId.replace(/_/g, " ").toUpperCase();
   };
 
   return (
@@ -162,10 +184,7 @@ export function ViewUpdateDialog({
                   label="Name as per Aadhaar"
                   value={request.firstName || "-"}
                 />
-                <DetailRow
-                  label="Surname"
-                  value={request.surname || "-"}
-                />
+                <DetailRow label="Surname" value={request.surname || "-"} />
                 <DetailRow
                   label="Employee Code"
                   value={request.employeeCode || "Pending"}
@@ -241,10 +260,7 @@ export function ViewUpdateDialog({
                     >
                       <div>
                         <div className="text-sm font-semibold text-gray-900 dark:text-slate-100 uppercase">
-                          {doc.type.replace(/_/g, " ")}{" "}
-                          {doc.slotId
-                            ? `(${doc.slotId.replace(/_/g, " ")})`
-                            : ""}
+                          {getSlotLabel(doc.slotId, doc.type)}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-slate-400">
                           {doc.originalFilename}
