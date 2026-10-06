@@ -36,6 +36,7 @@ export interface EmployeeDetailsData {
   employmentInfo?: {
     code?: string;
     joiningDate?: string;
+    applicationDate?: string;
     unit?: string;
     status?: EmployeeStatus;
     rejectReason?: string | null;

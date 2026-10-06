@@ -28,7 +28,7 @@ const PREFERRED_DOC_ORDER = [
   "EDUCATION",
   "VOTER_ID",
   "DISCHARGE_BOOK",
-  "OTHER"
+  "OTHER",
 ];
 
 export default function EmployeeDetails() {
@@ -85,7 +85,8 @@ export default function EmployeeDetails() {
     if (!employee?.id) return;
     try {
       const originalBlob = await downloadEmployeeSelfie(employee.id);
-      const passportBlob = await convertCircularBlobToSquarePassport(originalBlob);
+      const passportBlob =
+        await convertCircularBlobToSquarePassport(originalBlob);
 
       triggerDownload(
         passportBlob,
@@ -178,31 +179,42 @@ export default function EmployeeDetails() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 xl:grid-cols-3 gap-6 flex-1 w-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6 flex-1 w-full">
+                {/* Row 1 */}
                 <DetailRow
                   label="Employee Code"
                   value={employmentInfo?.code || "-"}
                 />
                 <DetailRow
-                  label="Name as per Aadhaar"
+                  label={
+                    <span className="whitespace-normal md:whitespace-nowrap">
+                      Name as per Aadhaar
+                    </span>
+                  }
                   value={personalInfo?.firstName || "-"}
                 />
                 <DetailRow
                   label="Surname"
                   value={personalInfo?.surname || "-"}
                 />
-                <DetailRow label="Unit" value={employmentInfo?.unit || "-"} />
-                <DetailRow
-                  label="Status"
-                  value={getStatusBadge(employmentInfo?.status || "UNKNOWN")}
-                />
-                <DetailRow
-                  label="Joining Date"
-                  value={formatDisplayDate(employmentInfo?.joiningDate)}
-                />
                 <DetailRow
                   label="Phone Number"
                   value={personalInfo?.phone || "-"}
+                />
+
+                {/* Row 2 */}
+                <DetailRow label="Unit" value={employmentInfo?.unit || "-"} />
+                <DetailRow
+                  label="DOJ"
+                  value={formatDisplayDate(employmentInfo?.joiningDate)}
+                />
+                <DetailRow
+                  label="Application Date"
+                  value={formatDisplayDate(employmentInfo?.applicationDate)}
+                />
+                <DetailRow
+                  label="Status"
+                  value={getStatusBadge(employmentInfo?.status || "UNKNOWN")}
                 />
               </div>
             </div>
@@ -210,10 +222,19 @@ export default function EmployeeDetails() {
 
           <InfoCard title="Personal Information">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <DetailRow label="Father's Name" value={personalInfo?.fatherName || "-"} />
-              <DetailRow label="Mother's Name" value={personalInfo?.motherName || "-"} />
+              <DetailRow
+                label="Father's Name"
+                value={personalInfo?.fatherName || "-"}
+              />
+              <DetailRow
+                label="Mother's Name"
+                value={personalInfo?.motherName || "-"}
+              />
               {personalInfo?.gender === "Female" && (
-                <DetailRow label="Husband's Name" value={personalInfo?.husbandName || "-"} />
+                <DetailRow
+                  label="Husband's Name"
+                  value={personalInfo?.husbandName || "-"}
+                />
               )}
               <DetailRow
                 label="Date of Birth"
@@ -296,14 +317,14 @@ export default function EmployeeDetails() {
           </InfoCard>
 
           <InfoCard title="Bank Details">
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr_1fr_1fr_1fr] gap-4 xl:gap-6">
               <DetailRow
-                label="Account Holder Name"
+                label={<span className="whitespace-normal md:whitespace-nowrap">Account Holder Name</span>}
                 value={bankInfo?.accountHolderName || "-"}
               />
               <DetailRow label="Bank Name" value={bankInfo?.bankName || "-"} />
               <DetailRow
-                label="Account Number"
+                label={<span className="whitespace-normal xl:whitespace-nowrap">Account Number</span>}
                 value={bankInfo?.accountNumber || "-"}
               />
               <DetailRow label="IFSC Code" value={bankInfo?.ifsc || "-"} />
@@ -363,7 +384,7 @@ export default function EmployeeDetails() {
                   employeeName={`${personalInfo?.firstName || ""} ${personalInfo?.surname || ""}`}
                 />
               )}
-              {sortedDocTypes.length > 0 && (
+              {sortedDocTypes.length > 0 &&
                 sortedDocTypes.map((type: string) => (
                   <DocumentCard
                     key={type}
@@ -374,8 +395,7 @@ export default function EmployeeDetails() {
                     employeeId={employee.id}
                     employeeName={`${personalInfo?.firstName || ""} ${personalInfo?.surname || ""}`}
                   />
-                ))
-              )}
+                ))}
               {sortedDocTypes.length === 0 && !employee.selfieUrl && (
                 <p className="text-sm text-gray-500 dark:text-slate-400 py-4 col-span-1 lg:col-span-2">
                   No documents or photo have been uploaded for this employee.

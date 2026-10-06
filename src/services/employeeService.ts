@@ -44,6 +44,7 @@ export const getEmployeeById = async (
     employmentInfo: {
       code: emp.employeeCode || "Pending Assignment",
       joiningDate: new Date(emp.joiningDate).toISOString().split("T")[0],
+      applicationDate: emp.uploadedAt ? new Date(emp.uploadedAt).toISOString() : undefined,
       unit: emp.unit,
       status: emp.status,
       rejectReason: emp.rejectReason,

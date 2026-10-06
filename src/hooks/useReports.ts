@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { exportEmployeeExcel, downloadEmployeePdf, exportBulkPdf, type ReportFilters } from '../services/reportService';import { useToast } from './useToast';
+import { apiClient } from '../api/axios';
 
 // Helper utility to trigger browser download
 export const triggerDownload = (blob: Blob, filename: string) => {
@@ -59,5 +60,40 @@ export const useExportBulkPdf = () => {
     onError: () => {
       toast("Failed to generate Bulk PDF report.", "error");
     }
+  });
+};
+
+export const useExportUpdatesExcel = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (filters: ReportFilters) => {
+      const response = await apiClient.get('/export/excel/updates', { params: filters, responseType: 'blob' });
+      return response.data;
+    },
+    onSuccess: (blob) => {
+      triggerDownload(blob, `Update_Requests_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+      toast("Excel report downloaded successfully.", "success");
+    },
+    onError: () => toast("Failed to generate Excel report.", "error")
+  });
+};
+
+export const downloadUpdatePdfApi = async (id: string): Promise<Blob> => {
+  const response = await apiClient.get(`/reports/updates/${id}/pdf`, { responseType: 'blob' });
+  return response.data;
+};
+
+export const useExportUpdatesBulkPdf = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (filters: ReportFilters) => {
+      const response = await apiClient.get('/export/pdf/updates/bulk', { params: filters, responseType: 'blob' });
+      return response.data;
+    },
+    onSuccess: (blob) => {
+      triggerDownload(blob, "Update_Requests_Bulk_Report.pdf");
+      toast("Bulk PDF report downloaded successfully.", "success");
+    },
+    onError: () => toast("Failed to generate Bulk PDF report.", "error")
   });
 };

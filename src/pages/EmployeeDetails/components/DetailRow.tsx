@@ -1,7 +1,7 @@
 import React from "react";
 
 interface DetailRowProps {
-  label: string;
+  label: string | React.ReactNode;
   value: string | React.ReactNode;
 }
 
