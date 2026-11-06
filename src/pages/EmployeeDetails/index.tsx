@@ -319,12 +319,20 @@ export default function EmployeeDetails() {
           <InfoCard title="Bank Details">
             <div className="grid grid-cols-1 md:grid-cols-[1.25fr_1fr_1fr_1fr_1fr] gap-4 xl:gap-6">
               <DetailRow
-                label={<span className="whitespace-normal md:whitespace-nowrap">Account Holder Name</span>}
+                label={
+                  <span className="whitespace-normal md:whitespace-nowrap">
+                    Account Holder Name
+                  </span>
+                }
                 value={bankInfo?.accountHolderName || "-"}
               />
               <DetailRow label="Bank Name" value={bankInfo?.bankName || "-"} />
               <DetailRow
-                label={<span className="whitespace-normal xl:whitespace-nowrap">Account Number</span>}
+                label={
+                  <span className="whitespace-normal xl:whitespace-nowrap">
+                    Account Number
+                  </span>
+                }
                 value={bankInfo?.accountNumber || "-"}
               />
               <DetailRow label="IFSC Code" value={bankInfo?.ifsc || "-"} />
