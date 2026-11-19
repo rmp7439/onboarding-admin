@@ -9,6 +9,14 @@ export interface UpdateDocumentMeta {
   fileExtension: string;
 }
 
+export interface UpdateRequestTargetEmployee {
+  id: string;
+  unit: string | null;
+  joiningDate: string;
+  status: string;
+  employeeCode?: string | null;
+}
+
 export interface UpdateRequestDetail {
   id: string;
   employeeId: string;
@@ -21,8 +29,10 @@ export interface UpdateRequestDetail {
   updateData: any;
   status: string;
   correctionRemark: string | null;
+  rejectReason?: string | null;
   createdAt: string;
   updatedAt: string;
+  Employee?: UpdateRequestTargetEmployee;
   UpdateDocument: UpdateDocumentMeta[];
 }
 
@@ -38,6 +48,7 @@ export interface UpdateRequestListItem {
   status: string;
   createdAt: string;
   updatedAt: string;
+  Employee?: UpdateRequestTargetEmployee;
 }
 
 export interface UpdateRequestListResponse {

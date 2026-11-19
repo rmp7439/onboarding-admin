@@ -14,6 +14,7 @@ import { useEmployees } from "../../hooks/useEmployees";
 import { useUpdateEmployeeStatus, useReturnEmployeeForCorrection } from "../../hooks/useEmployeeMutations";
 import { useToast } from "../../hooks/useToast";
 import { type EmployeeStatus } from "../../types/employee";
+import { formatDisplayDate } from "../../utils/dataFormatter";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -147,6 +148,7 @@ export default function Employees() {
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Employee Code</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Name</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Unit</TableHead>
+                  <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">DOJ</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Phone Number</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Status</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Actions</TableHead>
@@ -155,9 +157,15 @@ export default function Employees() {
               <TableBody>
                 {paginatedEmployees.map((employee) => (
                   <TableRow key={employee.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
-                    <TableCell className="py-3 align-middle text-center font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">{employee.code || "-"}</TableCell>
+                    <TableCell className="py-3 align-middle text-center whitespace-nowrap">
+                      <div className="font-medium text-gray-700 dark:text-slate-300">{employee.code || "-"}</div>
+                      <div className="text-[11px] font-mono text-gray-400 dark:text-slate-500" title={employee.id}>
+                        ID: {employee.id.slice(-8)}
+                      </div>
+                    </TableCell>
                     <TableCell className="py-3 align-middle text-center font-semibold text-gray-900 dark:text-slate-100">{employee.name || "-"}</TableCell>
                     <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400">{employee.unit || "-"}</TableCell>
+                    <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatDisplayDate(employee.joiningDate)}</TableCell>
                     <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">{employee.phone || "-"}</TableCell>
                     <TableCell className="py-3 align-middle text-center whitespace-nowrap"><div className="flex justify-center">{employee.status ? getStatusBadge(employee.status) : "-"}</div></TableCell>
                     <TableCell className="py-3 align-middle text-center whitespace-nowrap">

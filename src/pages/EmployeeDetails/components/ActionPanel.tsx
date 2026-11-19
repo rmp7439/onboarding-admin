@@ -100,6 +100,7 @@ export function ActionPanel({
   };
 
   const getErrorMessage = (error: any) =>
+    error?.response?.data?.error ||
     error?.response?.data?.message ||
     error?.message ||
     "An unexpected network error occurred.";

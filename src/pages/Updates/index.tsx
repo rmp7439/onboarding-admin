@@ -10,6 +10,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { UpdateFilters } from "./components/UpdateFilters";
 import { ViewUpdateDialog } from "./components/ViewUpdateDialog";
 import { useUpdateRequests } from "../../hooks/useUpdateRequests";
+import { formatDisplayDate } from "../../utils/dataFormatter";
 
 export default function Updates() {
   const [filters, setFilters] = useState({ page: 1, limit: 10, search: "", status: "ALL", category: "ALL" });
@@ -57,7 +58,8 @@ export default function Updates() {
               <TableHeader>
                 <TableRow className="bg-gray-50/80 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700 shadow-sm">
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Employee</TableHead>
-                  <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Code</TableHead>
+                  <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Code / App ID</TableHead>
+                  <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Unit / DOJ</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">Update Type</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Submitted On</TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">Status</TableHead>
@@ -68,7 +70,18 @@ export default function Updates() {
                 {data?.requests.map((req: any) => (
                   <TableRow key={req.id} className="hover:bg-gray-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700">
                     <TableCell className="py-3 align-middle text-center font-semibold text-gray-900 dark:text-slate-100">{req.firstName} {req.surname}</TableCell>
-                    <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400">{req.employeeCode}</TableCell>
+                    <TableCell className="py-3 align-middle text-center whitespace-nowrap">
+                      <div className="text-gray-700 dark:text-slate-300 font-medium">{req.employeeCode || "-"}</div>
+                      <div className="text-[11px] font-mono text-gray-400 dark:text-slate-500" title={req.employeeId}>
+                        ID: {req.employeeId.slice(-8)}
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-3 align-middle text-center whitespace-nowrap">
+                      <div className="text-gray-700 dark:text-slate-300">{req.Employee?.unit || "-"}</div>
+                      <div className="text-xs text-gray-400 dark:text-slate-500">
+                        DOJ: {formatDisplayDate(req.Employee?.joiningDate)}
+                      </div>
+                    </TableCell>
                     <TableCell className="py-3 align-middle text-center font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">{req.updateCategory.replace(/_/g, ' ')}</TableCell>
                     <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">{new Date(req.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="py-3 align-middle text-center whitespace-nowrap">

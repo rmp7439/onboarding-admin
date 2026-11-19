@@ -47,11 +47,15 @@ export function EmployeeCodeDialog({
   const [validationError, setValidationError] = useState("");
 
   const handleSave = () => {
-    if (!code.trim()) { setValidationError("Employee Code is required."); return; }
-    if (code.length < 4) { setValidationError("Code must be at least 4 characters."); return; }
-    if (code.length > 15) { setValidationError("Code cannot exceed 15 characters."); return; }
+    const trimmed = code.trim().toUpperCase();
+    if (!trimmed) { setValidationError("Employee Code is required."); return; }
+    if (!/^[A-Z0-9-]+$/.test(trimmed)) {
+      setValidationError("Only letters, numbers, and hyphens are allowed.");
+      return;
+    }
+    if (trimmed.length > 30) { setValidationError("Code cannot exceed 30 characters."); return; }
     setValidationError("");
-    onSave(code);
+    onSave(trimmed);
   };
 
   return (
@@ -67,14 +71,17 @@ export function EmployeeCodeDialog({
           <Label htmlFor="empCode">Employee Code</Label>
           <Input 
             id="empCode" 
-            placeholder="e.g., EMP-1050" 
+            placeholder="e.g., 1100 or EMP-1050" 
             value={code}
             onChange={(e) => {
-              setCode(e.target.value.toUpperCase());
+              setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""));
               setValidationError("");
             }}
             disabled={isLoading}
           />
+          <p className="text-xs text-gray-500 dark:text-slate-400">
+            Employee codes may be reused across sites or multiple applications.
+          </p>
           {validationError && <p className="text-sm text-red-600 dark:text-red-400">{validationError}</p>}
         </div>
         {error && (

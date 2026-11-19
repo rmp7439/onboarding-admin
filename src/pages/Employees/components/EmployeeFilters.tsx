@@ -35,12 +35,12 @@ export function EmployeeFilters({
       <div className="flex flex-1 items-end gap-4 flex-wrap">
         
         <div className="space-y-2 min-w-[150px] flex-1 max-w-[250px]">
-          <Label htmlFor="search">Employee Code</Label>
+          <Label htmlFor="search">Search</Label>
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
             <Input
               id="search"
-              placeholder="Search employees..."
+              placeholder="Code, name, or mobile..."
               className="pl-9"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

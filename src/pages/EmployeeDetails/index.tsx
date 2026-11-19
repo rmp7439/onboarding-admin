@@ -216,6 +216,14 @@ export default function EmployeeDetails() {
                   label="Status"
                   value={getStatusBadge(employmentInfo?.status || "UNKNOWN")}
                 />
+
+                {/* Row 3 */}
+                <div className="sm:col-span-2 lg:col-span-4 pt-2 border-t border-gray-100 dark:border-slate-800">
+                  <DetailRow
+                    label="Application ID"
+                    value={<span className="font-mono text-xs">{employee.id}</span>}
+                  />
+                </div>
               </div>
             </div>
           </InfoCard>

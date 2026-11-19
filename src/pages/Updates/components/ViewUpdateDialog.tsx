@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -9,12 +10,13 @@ import {
 import { Button } from "../../../components/ui/Button";
 import { Badge } from "../../../components/ui/Badge";
 import { Skeleton } from "../../../components/ui/Skeleton";
-import { Download, AlertCircle, Check, X, RotateCcw } from "lucide-react";
+import { Download, AlertCircle, Check, X, RotateCcw, ExternalLink } from "lucide-react";
 import {
   useUpdateRequestDetail,
   useDownloadUpdateDocument,
   useMutateUpdateRequest,
 } from "../../../hooks/useUpdateRequests";
+import { formatDisplayDate } from "../../../utils/dataFormatter";
 
 const DetailRow = ({
   label,
@@ -176,10 +178,19 @@ export function ViewUpdateDialog({
         ) : (
           <>
             <div className="space-y-4">
-              <h3 className="font-semibold text-gray-900 dark:text-slate-100 border-b border-gray-100 dark:border-slate-800 pb-2">
-                Employee Information
-              </h3>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-2">
+                <h3 className="font-semibold text-gray-900 dark:text-slate-100">
+                  Target Application Information
+                </h3>
+                <Link
+                  to={`/employees/${request.employeeId}`}
+                  className="inline-flex items-center text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  onClick={handleCloseAll}
+                >
+                  Open Employee Record <ExternalLink className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <DetailRow
                   label="Name as per Aadhaar"
                   value={request.firstName || "-"}
@@ -188,6 +199,18 @@ export function ViewUpdateDialog({
                 <DetailRow
                   label="Employee Code"
                   value={request.employeeCode || "Pending"}
+                />
+                <DetailRow
+                  label="Unit / Site"
+                  value={request.Employee?.unit || "-"}
+                />
+                <DetailRow
+                  label="Joining Date"
+                  value={formatDisplayDate(request.Employee?.joiningDate)}
+                />
+                <DetailRow
+                  label="Application ID"
+                  value={<span className="font-mono text-xs">{request.employeeId}</span>}
                 />
               </div>
             </div>

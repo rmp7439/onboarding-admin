@@ -81,7 +81,10 @@ export default function Reports() {
         const sanitizedName = rawName
           .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
           .replace(/\s+/g, "_");
-        const filename = `${sanitizedName}_Report.pdf`;
+        const sanitizedUnit = (emp.unit || "UNIT")
+          .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
+          .replace(/\s+/g, "_");
+        const filename = `${sanitizedName}_${sanitizedUnit}_${emp.id.slice(-6)}_Report.pdf`;
 
         triggerDownload(blob, filename);
         await new Promise((resolve) => setTimeout(resolve, 300));
