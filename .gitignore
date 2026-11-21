@@ -15,10 +15,32 @@ dist
 dist-ssr
 release
 
-# Local env
+# Environment files
+.env
+.env.*
+.env.local
+.env.production
+.env.development
 *.local
+!.env.example
 
-# Electron
+# Firebase / service-account credentials
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Signing keys, certificates, and keystores
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.keystore
+*.mobileprovision
+*.pfx
+
+# Electron / TypeScript
 *.tsbuildinfo
 
 # Editor directories and files
@@ -31,5 +53,6 @@ release
 *.njsproj
 *.sln
 *.sw?
+
 # RepoSync output
 admin.txt
