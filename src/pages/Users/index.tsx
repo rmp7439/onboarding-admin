@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Edit, Trash2, Plus, Key, Search } from "lucide-react";
+import { Edit, Trash2, Plus, Key, Search, RotateCcw } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/Table";
 import { Badge } from "../../components/ui/Badge";
@@ -14,6 +14,7 @@ import { useUnits } from "../../hooks/useUnits";
 import { useToast } from "../../hooks/useToast";
 import { type User } from "../../types/user";
 import { Select } from "../../components/ui/Select";
+import { Label } from "../../components/ui/Label";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -120,6 +121,15 @@ export default function Users() {
   const handleOpenResetPassword = (user: User) => { setSelectedUser(user); setApiError(null); setResetPasswordOpen(true); };
   const handleOpenViewUnits = (user: User) => { setSelectedUser(user); setViewUnitsOpen(true); };
 
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setDebouncedSearch("");
+    setSelectedUnitId("all");
+    setCurrentPage(1);
+  };
+
+  const isFiltersActive = searchQuery !== "" || debouncedSearch !== "" || selectedUnitId !== "all";
+
   const extractError = (err: any) => err?.response?.data?.error || err.message || "An unexpected error occurred.";
 
   const handleSaveUser = (data: UserFormValues) => {
@@ -211,37 +221,61 @@ export default function Users() {
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 p-3 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex items-center gap-4 transition-colors shrink-0">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400"/>
-          <Input className="pl-9 h-9" onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search users by ID, name or contact..." value={searchQuery}/>
+      <div className="bg-white dark:bg-slate-900 p-4 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex items-end justify-between gap-4 transition-colors shrink-0">
+        <div className="flex flex-1 items-end gap-4 flex-wrap">
+          
+          <div className="space-y-2 min-w-[150px] flex-1 max-w-[250px]">
+            <Label htmlFor="search">Search</Label>
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400"/>
+              <Input 
+                id="search"
+                className="pl-9" 
+                onChange={(e) => setSearchQuery(e.target.value)} 
+                placeholder="Search users by ID, name or contact..." 
+                value={searchQuery}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 w-48">
+            <Label htmlFor="unit-filter">Unit</Label>
+            <Select
+              id="unit-filter"
+              value={selectedUnitId}
+              onChange={(e) => setSelectedUnitId(e.target.value)}
+              disabled={unitsLoading || unitsError}
+            >
+              <option value="all">All Units</option>
+              {unitsError ? (
+                <option disabled>Failed to load units</option>
+              ) : unitsLoading ? (
+                <option disabled>Loading units...</option>
+              ) : (
+                [...(units || [])]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((unit) => (
+                    <option key={unit.id} value={unit.id}>
+                      {unit.name}
+                    </option>
+                  ))
+              )}
+            </Select>
+          </div>
+
         </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="unit-filter" className="text-sm font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">
-            Filter by Unit:
-          </label>
-          <Select
-            id="unit-filter"
-            value={selectedUnitId}
-            onChange={(e) => setSelectedUnitId(e.target.value)}
-            disabled={unitsLoading || unitsError}
-            className="w-48"
+
+        <div className="flex items-center gap-3 shrink-0">
+          <Button 
+            type="button"
+            variant="outline" 
+            onClick={handleResetFilters}
+            disabled={!isFiltersActive}
+            className="text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-slate-100"
           >
-            <option value="all">All Units</option>
-            {unitsError ? (
-              <option disabled>Failed to load units</option>
-            ) : unitsLoading ? (
-              <option disabled>Loading units...</option>
-            ) : (
-              [...(units || [])]
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((unit) => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.name}
-                  </option>
-                ))
-            )}
-          </Select>
+            <RotateCcw className="mr-2 h-4 w-4 text-gray-500 dark:text-slate-400" />
+            Reset Filters
+          </Button>
         </div>
       </div>
 
