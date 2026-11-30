@@ -10,8 +10,10 @@ import { ErrorState } from "../../components/ui/ErrorState";
 import { Pagination } from "../../components/ui/Pagination";
 import { UserFormDialog, DeleteUserDialog, ResetPasswordDialog, ViewUnitsDialog, type UserFormValues } from "./components/Dialogs";
 import { useUsers, useCreateUser, useUpdateUser, useDeleteUser, useAssignUnits, useResetPassword } from "../../hooks/useUsers";
+import { useUnits } from "../../hooks/useUnits";
 import { useToast } from "../../hooks/useToast";
 import { type User } from "../../types/user";
+import { Select } from "../../components/ui/Select";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -83,6 +85,7 @@ function AssignedUnitsCell({ user, onViewClick }: { user: User; onViewClick: () 
 
 export default function Users() {
   const { data: users, isLoading, isError, refetch } = useUsers();
+  const { data: units, isLoading: unitsLoading, isError: unitsError } = useUnits();
   const { toast } = useToast();
 
   const createMutation = useCreateUser();
@@ -100,6 +103,7 @@ export default function Users() {
   
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedUnitId, setSelectedUnitId] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
@@ -109,7 +113,7 @@ export default function Users() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, selectedUnitId]);
 
   const handleOpenForm = (user?: User) => { setSelectedUser(user || null); setApiError(null); setFormOpen(true); };
   const handleOpenDelete = (user: User) => { setSelectedUser(user); setDeleteOpen(true); };
@@ -171,14 +175,20 @@ export default function Users() {
     user.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
     user.mobile.includes(debouncedSearch)
   );
+  
+  const unitFilteredUsers = selectedUnitId === "all" 
+    ? searchedUsers 
+    : searchedUsers.filter(user => 
+        user.units?.some(assignment => assignment.unit.id === selectedUnitId)
+      );
 
-  const totalPages = Math.ceil(searchedUsers.length / ITEMS_PER_PAGE) || 1;
+  const totalPages = Math.ceil(unitFilteredUsers.length / ITEMS_PER_PAGE) || 1;
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [searchedUsers.length, currentPage, totalPages]);
+  }, [unitFilteredUsers.length, currentPage, totalPages]);
 
-  const paginatedUsers = searchedUsers.slice(
+  const paginatedUsers = unitFilteredUsers.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
@@ -206,6 +216,33 @@ export default function Users() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400"/>
           <Input className="pl-9 h-9" onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search users by ID, name or contact..." value={searchQuery}/>
         </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="unit-filter" className="text-sm font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">
+            Filter by Unit:
+          </label>
+          <Select
+            id="unit-filter"
+            value={selectedUnitId}
+            onChange={(e) => setSelectedUnitId(e.target.value)}
+            disabled={unitsLoading || unitsError}
+            className="w-48"
+          >
+            <option value="all">All Units</option>
+            {unitsError ? (
+              <option disabled>Failed to load units</option>
+            ) : unitsLoading ? (
+              <option disabled>Loading units...</option>
+            ) : (
+              [...(units || [])]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((unit) => (
+                  <option key={unit.id} value={unit.id}>
+                    {unit.name}
+                  </option>
+                ))
+            )}
+          </Select>
+        </div>
       </div>
 
       <Card className="flex flex-col flex-1 min-h-0 shadow-sm border-gray-200 dark:border-slate-700">
@@ -221,9 +258,15 @@ export default function Users() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {searchedUsers.length === 0 ? (
+              {unitFilteredUsers.length === 0 ? (
                 <TableRow>
-                  <TableCell className="text-center py-10 text-gray-500 dark:text-slate-400" colSpan={5}>No users found.</TableCell>
+                  <TableCell className="text-center py-10 text-gray-500 dark:text-slate-400" colSpan={5}>
+                    {selectedUnitId !== "all" && debouncedSearch 
+                      ? "No users match the selected filters."
+                      : selectedUnitId !== "all"
+                      ? "No users are assigned to this unit."
+                      : "No users found."}
+                  </TableCell>
                 </TableRow>
               ) : (
                 paginatedUsers.map((user) => (
