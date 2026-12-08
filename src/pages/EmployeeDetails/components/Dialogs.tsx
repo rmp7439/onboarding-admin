@@ -39,14 +39,15 @@ export function ConfirmationDialog({
 }
 
 export function EmployeeCodeDialog({ 
-  open, onOpenChange, onSave, isLoading, error 
+  open, onOpenChange, onSave, isLoading, error, employeeName, initialCode = ""
 }: { 
-  open: boolean; onOpenChange: (open: boolean) => void; onSave: (code: string) => void; isLoading?: boolean; error?: string | null;
+  open: boolean; onOpenChange: (open: boolean) => void; onSave: (code: string) => void; isLoading?: boolean; error?: string | null; employeeName?: string; initialCode?: string;
 }) {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialCode);
   const [validationError, setValidationError] = useState("");
 
   const handleSave = () => {
+    if (isLoading) return;
     const trimmed = code.trim().toUpperCase();
     if (!trimmed) { setValidationError("Employee Code is required."); return; }
     if (!/^[A-Z0-9-]+$/.test(trimmed)) {
@@ -60,11 +61,13 @@ export function EmployeeCodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={(val) => {
-      if (!val) { setCode(""); setValidationError(""); }
+      if (!val && isLoading) return;
+      if (!val) { setCode(initialCode); setValidationError(""); }
       onOpenChange(val);
     }}>
       <DialogHeader>
         <DialogTitle>Assign Employee Code</DialogTitle>
+        {employeeName && <p className="text-sm text-gray-500 dark:text-slate-400">{employeeName}</p>}
       </DialogHeader>
       <DialogContent className="space-y-4">
         <div className="space-y-2">

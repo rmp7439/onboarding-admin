@@ -59,32 +59,16 @@ export const useAssignEmployeeCode = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, employeeCode }: { id: string; employeeCode: string }) => 
+    mutationFn: ({ id, employeeCode }: { id: string; employeeCode: string }) =>
       assignEmployeeCode({ id, employeeCode }),
-    onMutate: async (newCode) => {
-      await queryClient.cancelQueries({ queryKey: ['employees'] });
-      await queryClient.cancelQueries({ queryKey: ['employee', newCode.id] });
-
-      const previousEmployees = queryClient.getQueryData(['employees']);
-
-      queryClient.setQueryData(['employees'], (old: Employee[] | undefined) => 
-        old?.map(emp => emp.id === newCode.id ? { ...emp, code: newCode.employeeCode } : emp)
+    onSuccess: (_data, { id, employeeCode }) => {
+      const code = employeeCode.trim().toUpperCase();
+      queryClient.setQueriesData<Employee[]>({ queryKey: ['employees'] }, (old) =>
+        old?.map(emp => emp.id === id ? { ...emp, code } : emp)
       );
-
-      queryClient.setQueryData(['employee', newCode.id], (old: EmployeeDetailsData | undefined) => {
-        if (!old) return old;
-        return {
-          ...old,
-          employmentInfo: { ...old.employmentInfo, code: newCode.employeeCode }
-        };
-      });
-
-      return { previousEmployees };
-    },
-    onError: (_err, _newCode, context) => {
-      if (context?.previousEmployees) {
-        queryClient.setQueryData(['employees'], context.previousEmployees);
-      }
+      queryClient.setQueryData<EmployeeDetailsData>(['employee', id], (old) =>
+        old ? { ...old, employmentInfo: { ...old.employmentInfo, code } } : old
+      );
     },
     onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({ queryKey: ['employees'] });

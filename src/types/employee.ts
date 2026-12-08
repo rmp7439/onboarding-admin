@@ -11,6 +11,7 @@ export interface Employee {
   code: string;
   name: string;
   unit: string;
+  submittedByName?: string | null;
   phone: string;
   status: EmployeeStatus;
   rejectReason?: string | null;

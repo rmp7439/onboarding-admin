@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Eye, Check, X, RotateCcw } from "lucide-react";
+import { Eye, Check, X, RotateCcw, Tag } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card } from "../../components/ui/Card";
 import {
@@ -19,11 +19,13 @@ import { LoadingSkeleton } from "./components/LoadingSkeleton";
 import {
   RejectDialog,
   ReturnForCorrectionDialog,
+  EmployeeCodeDialog,
 } from "../EmployeeDetails/components/Dialogs";
 import { useEmployees } from "../../hooks/useEmployees";
 import {
   useUpdateEmployeeStatus,
   useReturnEmployeeForCorrection,
+  useAssignEmployeeCode,
 } from "../../hooks/useEmployeeMutations";
 import { useToast } from "../../hooks/useToast";
 import { type EmployeeStatus } from "../../types/employee";
@@ -35,6 +37,7 @@ export default function Employees() {
   const navigate = useNavigate();
   const updateStatusMutation = useUpdateEmployeeStatus();
   const returnMutation = useReturnEmployeeForCorrection();
+  const assignCodeMutation = useAssignEmployeeCode();
   const { toast } = useToast();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,6 +51,7 @@ export default function Employees() {
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [returningId, setReturningId] = useState<string | null>(null);
+  const [assigningEmployee, setAssigningEmployee] = useState<{ id: string; name: string; code: string } | null>(null);
 
   const updateParams = (key: string, value: string) => {
     setSearchParams(
@@ -155,6 +159,16 @@ export default function Employees() {
     );
   };
 
+  const handleAssignCode = (code: string) => {
+    if (!assigningEmployee || assignCodeMutation.isPending) return;
+    assignCodeMutation.mutate({ id: assigningEmployee.id, employeeCode: code }, {
+      onSuccess: () => {
+        toast("Employee Code Assigned successfully.", "success");
+        setAssigningEmployee(null);
+      },
+    });
+  };
+
   const filteredEmployees =
     employees?.filter((emp) => {
       const matchesDate = !joiningDate || emp.joiningDate === joiningDate;
@@ -225,6 +239,9 @@ export default function Employees() {
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">
                     Unit
                   </TableHead>
+                  <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center">
+                    From
+                  </TableHead>
                   <TableHead className="font-semibold text-gray-700 dark:text-slate-300 h-12 uppercase text-xs tracking-wider align-middle !text-center whitespace-nowrap">
                     DOJ
                   </TableHead>
@@ -253,6 +270,9 @@ export default function Employees() {
                     </TableCell>
                     <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400">
                       {employee.unit || "-"}
+                    </TableCell>
+                    <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400">
+                      {employee.submittedByName?.trim() || "—"}
                     </TableCell>
                     <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">
                       {formatDisplayDate(employee.joiningDate)}
@@ -312,6 +332,17 @@ export default function Employees() {
                         >
                           <RotateCcw className="mr-1.5 h-4 w-4" /> Return
                         </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={assignCodeMutation.isPending}
+                          className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40"
+                          onClick={() => {
+                            assignCodeMutation.reset();
+                            setAssigningEmployee({ id: employee.id, name: employee.name, code: employee.code === "Pending Assignment" ? "" : employee.code });
+                          }}
+                        >
+                          <Tag className="mr-1.5 h-4 w-4" /> {employee.code && employee.code !== "Pending Assignment" ? "Edit Code" : "Assign Code"}
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -331,6 +362,23 @@ export default function Employees() {
           )}
       </Card>
 
+      {assigningEmployee && (
+        <EmployeeCodeDialog
+          key={assigningEmployee.id}
+          open
+          employeeName={assigningEmployee.name}
+          initialCode={assigningEmployee.code}
+          onOpenChange={(open) => {
+            if (!open && !assignCodeMutation.isPending) {
+              setAssigningEmployee(null);
+              assignCodeMutation.reset();
+            }
+          }}
+          onSave={handleAssignCode}
+          isLoading={assignCodeMutation.isPending}
+          error={assignCodeMutation.isError ? (assignCodeMutation.error as any)?.response?.data?.error || assignCodeMutation.error.message || "Failed to assign employee code." : null}
+        />
+      )}
       <RejectDialog
         open={!!rejectingId}
         onOpenChange={(open) => !open && setRejectingId(null)}
