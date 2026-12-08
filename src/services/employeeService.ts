@@ -13,6 +13,7 @@ export const getEmployees = async (search?: string): Promise<Employee[]> => {
     code: emp.employeeCode || "Pending Assignment",
     name: `${emp.firstName} ${emp.surname}`,
     unit: emp.unit,
+    submittedByName: emp.createdBy?.name ?? null,
     phone: emp.mobile,
     status: emp.status,
     rejectReason: emp.rejectReason,
