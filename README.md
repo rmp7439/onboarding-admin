@@ -2,6 +2,10 @@
 
 A web dashboard for reviewing employee onboarding applications, managing records and administering organizational workflows.
 
+## Architecture
+
+![Static architecture diagram](docs/architecture.svg)
+
 ## Features
 
 - Authentication and protected dashboard routes
