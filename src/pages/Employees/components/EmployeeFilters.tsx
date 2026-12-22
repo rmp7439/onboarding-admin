@@ -1,5 +1,7 @@
 import { formatDisplayDate, parseDisplayDate } from "../../../utils/dataFormatter";
-import { RefreshCw, Search, CalendarDays } from "lucide-react";
+import { useState } from "react";
+import { DateInput } from "../../../components/ui/DateInput";
+import { RefreshCw, Search } from "lucide-react";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { Label } from "../../../components/ui/Label";
@@ -16,6 +18,41 @@ interface EmployeeFiltersProps {
   unitFilter: string;
   setUnitFilter: (val: string) => void;
   onRefresh: () => void;
+}
+
+function JoiningDateFilter({ iso, onApply }: { iso: string; onApply: (value: string) => void }) {
+  const [display, setDisplay] = useState(iso ? formatDisplayDate(iso) : "");
+  const [error, setError] = useState(false);
+  const [previousIso, setPreviousIso] = useState(iso);
+  // Sync URL/filter changes without remounting the native calendar input.
+  if (previousIso !== iso) {
+    setPreviousIso(iso);
+    setDisplay(iso ? formatDisplayDate(iso) : "");
+    setError(false);
+  }
+
+  function apply(value: string) {
+    const parsed = parseDisplayDate(value);
+    if (value && !parsed) { setError(true); return; }
+    setError(false);
+    if ((parsed || "") !== iso) onApply(parsed || "");
+  }
+
+  return (
+    <>
+      <DateInput
+        id="date"
+        value={display}
+        onChange={value => { setDisplay(value); setError(false); }}
+        onBlur={() => apply(display)}
+        onCalendarChange={value => { setDisplay(value); apply(value); }}
+        commitOnEnter
+        invalid={error}
+        describedBy={error ? "joining-date-error" : undefined}
+      />
+      {error && <p id="joining-date-error" role="alert" className="text-xs text-red-600">Invalid date; previous filter still applied.</p>}
+    </>
+  );
 }
 
 export function EmployeeFilters({
@@ -51,30 +88,7 @@ export function EmployeeFilters({
 
         <div className="space-y-2 w-40">
           <Label htmlFor="date">Date of Joining</Label>
-          <div className="relative">
-            <CalendarDays className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
-            <Input
-              id="date"
-              key={joiningDate}
-              placeholder="DD-MM-YYYY"
-              maxLength={10}
-              className="pl-9"
-              defaultValue={joiningDate ? formatDisplayDate(joiningDate) : ""}
-              title="Enter DD-MM-YYYY and press Enter or leave the field"
-              onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              onBlur={(e) => {
-                const value = e.target.value;
-                const iso = parseDisplayDate(value);
-                if (!value || iso) setJoiningDate(iso || "");
-                else {
-                  e.target.setCustomValidity("Enter a valid date (DD-MM-YYYY).");
-                  e.target.reportValidity();
-                  e.target.value = joiningDate ? formatDisplayDate(joiningDate) : "";
-                  e.target.setCustomValidity("");
-                }
-              }}
-            />
-          </div>
+          <JoiningDateFilter iso={joiningDate} onApply={setJoiningDate} />
         </div>
 
         <div className="space-y-2 w-40">

@@ -8,9 +8,10 @@ export function formatDisplayDate(dateString: string | null | undefined): string
       return parseDisplayDate(normalized) ? normalized : "-";
     }
     // Fast-path extraction for YYYY-MM-DD strictly preventing timezone shifts
-    const ymdMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const ymdMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T.*$)/);
     if (ymdMatch) {
-      return `${ymdMatch[3]}-${ymdMatch[2]}-${ymdMatch[1]}`;
+      const display = `${ymdMatch[3]}-${ymdMatch[2]}-${ymdMatch[1]}`;
+      return parseDisplayDate(display) ? display : "-";
     }
     
     const dateObj = new Date(dateString);

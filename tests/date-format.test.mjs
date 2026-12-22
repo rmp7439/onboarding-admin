@@ -21,3 +21,16 @@ test("timestamps preserve local time and use hyphenated dates", () => {
   assert.equal(formatLocalDisplayDate(date), "22-12-2026");
   assert.match(formatDisplayDateTime(date), /^22-12-2026 /);
 });
+
+test("all example table dates use padded day-month-year in the browser locale", () => {
+  for (const [iso, expected] of [
+    ["2026-07-23", "23-07-2026"], ["2026-08-18", "18-08-2026"],
+    ["2026-11-25", "25-11-2026"], ["2026-07-25", "25-07-2026"],
+    ["2026-07-22", "22-07-2026"], ["2026-08-22", "22-08-2026"],
+  ]) {
+    const local = new Date(iso + "T12:00:00");
+    assert.equal(formatLocalDisplayDate(local.toISOString()), expected);
+  }
+  assert.equal(formatDisplayDate("2026-02-31"), "-");
+  assert.equal(formatDisplayDate("2026-02-31T00:00:00Z"), "-");
+});

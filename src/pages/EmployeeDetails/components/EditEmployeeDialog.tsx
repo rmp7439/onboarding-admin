@@ -1,6 +1,7 @@
 import { formatDisplayDate, parseDisplayDate } from "../../../utils/dataFormatter";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { DateInput } from "../../../components/ui/DateInput";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../../../components/ui/Dialog";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
@@ -20,7 +21,7 @@ interface EditEmployeeDialogProps {
 }
 
 export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoading, error }: EditEmployeeDialogProps) {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const { register, control, handleSubmit, reset, formState: { errors } } = useForm();
   const { data: units = [] } = useUnits();
 
   useEffect(() => {
@@ -88,9 +89,9 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label>Joining Date</Label>
-                <Input placeholder="DD-MM-YYYY" maxLength={10} {...register("joiningDate", { validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." })} disabled={isLoading} />
-                {errors.joiningDate && <p role="alert" className="text-xs text-red-600">{String(errors.joiningDate.message)}</p>}
+                <Label htmlFor="edit-joining-date">Joining Date</Label>
+                <Controller name="joiningDate" control={control} rules={{ validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." }} render={({ field }) => <DateInput id="edit-joining-date" value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={isLoading} invalid={!!errors.joiningDate} describedBy={errors.joiningDate ? "edit-joining-date-error" : undefined} />} />
+                {errors.joiningDate && <p id="edit-joining-date-error" role="alert" className="text-xs text-red-600">{String(errors.joiningDate.message)}</p>}
               </div>
             </div>
           </div>
@@ -104,7 +105,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
               <div className="space-y-1"><Label>Father's Name</Label><Input {...register("fatherName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Mother's Name</Label><Input {...register("motherName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Husband's Name</Label><Input {...register("husbandName")} disabled={isLoading} /></div>
-              <div className="space-y-1"><Label>Date of Birth</Label><Input placeholder="DD-MM-YYYY" maxLength={10} {...register("dateOfBirth", { validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." })} disabled={isLoading} />{errors.dateOfBirth && <p role="alert" className="text-xs text-red-600">{String(errors.dateOfBirth.message)}</p>}</div>
+              <div className="space-y-1"><Label htmlFor="edit-birth-date">Date of Birth</Label><Controller name="dateOfBirth" control={control} rules={{ validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." }} render={({ field }) => <DateInput id="edit-birth-date" value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={isLoading} invalid={!!errors.dateOfBirth} describedBy={errors.dateOfBirth ? "edit-birth-date-error" : undefined} />} />{errors.dateOfBirth && <p id="edit-birth-date-error" role="alert" className="text-xs text-red-600">{String(errors.dateOfBirth.message)}</p>}</div>
               <div className="space-y-1"><Label>Mobile Number</Label><Input {...register("mobile")} disabled={isLoading} maxLength={10} /></div>
             </div>
           </div>
