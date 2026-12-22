@@ -16,7 +16,7 @@ import {
   useDownloadUpdateDocument,
   useMutateUpdateRequest,
 } from "../../../hooks/useUpdateRequests";
-import { formatDisplayDate } from "../../../utils/dataFormatter";
+import { formatDisplayDate, formatDisplayDateTime } from "../../../utils/dataFormatter";
 
 const DetailRow = ({
   label,
@@ -124,7 +124,7 @@ export function ViewUpdateDialog({
             label="Name as per Aadhaar"
             value={updateData.nameAsPerAadhaar}
           />
-          <DetailRow label="Date of Birth" value={updateData.dob} />
+          <DetailRow label="Date of Birth" value={formatDisplayDate(updateData.dob)} />
           <DetailRow label="Address" value={updateData.address} />
         </div>
       );
@@ -230,11 +230,11 @@ export function ViewUpdateDialog({
                 />
                 <DetailRow
                   label="Submitted Date"
-                  value={new Date(request.createdAt).toLocaleString()}
+                  value={formatDisplayDateTime(request.createdAt)}
                 />
                 <DetailRow
                   label="Last Updated"
-                  value={new Date(request.updatedAt).toLocaleString()}
+                  value={formatDisplayDateTime(request.updatedAt)}
                 />
               </div>
 

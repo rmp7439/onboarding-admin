@@ -1,3 +1,4 @@
+import { formatDisplayDate, parseDisplayDate } from "../../../utils/dataFormatter";
 import { RefreshCw, Search, CalendarDays } from "lucide-react";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
@@ -54,10 +55,24 @@ export function EmployeeFilters({
             <CalendarDays className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-slate-400" />
             <Input
               id="date"
-              type="date"
+              key={joiningDate}
+              placeholder="DD-MM-YYYY"
+              maxLength={10}
               className="pl-9"
-              value={joiningDate}
-              onChange={(e) => setJoiningDate(e.target.value)}
+              defaultValue={joiningDate ? formatDisplayDate(joiningDate) : ""}
+              title="Enter DD-MM-YYYY and press Enter or leave the field"
+              onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+              onBlur={(e) => {
+                const value = e.target.value;
+                const iso = parseDisplayDate(value);
+                if (!value || iso) setJoiningDate(iso || "");
+                else {
+                  e.target.setCustomValidity("Enter a valid date (DD-MM-YYYY).");
+                  e.target.reportValidity();
+                  e.target.value = joiningDate ? formatDisplayDate(joiningDate) : "";
+                  e.target.setCustomValidity("");
+                }
+              }}
             />
           </div>
         </div>

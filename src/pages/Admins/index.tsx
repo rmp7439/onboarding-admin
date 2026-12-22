@@ -1,3 +1,4 @@
+import { formatLocalDisplayDate } from "../../utils/dataFormatter";
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Edit, Trash2, Plus, Key } from "lucide-react";
@@ -137,7 +138,7 @@ export default function Admins() {
                         </div>
                       </TableCell>
                       {/* Removed Status TableCell here */}
-                      <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(admin.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell className="py-5 align-middle text-center text-gray-600 dark:text-slate-400 whitespace-nowrap">{formatLocalDisplayDate(admin.createdAt)}</TableCell>
                       <TableCell className="py-5 align-middle text-center whitespace-nowrap">
                         <div className="flex justify-center items-center gap-2">
                           <Button variant="ghost" className="h-9 px-3 text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed" disabled={isProtected} onClick={() => { setSelectedAdmin(admin); setResetPasswordOpen(true); }}>

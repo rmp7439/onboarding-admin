@@ -1,3 +1,4 @@
+import { formatDisplayDate, parseDisplayDate } from "../../../utils/dataFormatter";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../../../components/ui/Dialog";
@@ -19,14 +20,14 @@ interface EditEmployeeDialogProps {
 }
 
 export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoading, error }: EditEmployeeDialogProps) {
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const { data: units = [] } = useUnits();
 
   useEffect(() => {
     if (open && employee) {
       reset({
         unit: employee.employmentInfo?.unit || "",
-        joiningDate: employee.employmentInfo?.joiningDate || "",
+        joiningDate: employee.employmentInfo?.joiningDate ? formatDisplayDate(employee.employmentInfo.joiningDate) : "",
         firstName: employee.personalInfo?.firstName || "",
         surname: employee.personalInfo?.surname || "",
         fatherName: employee.personalInfo?.fatherName || "",
@@ -36,7 +37,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
         bloodGroup: employee.personalInfo?.bloodGroup || "",
         maritalStatus: employee.personalInfo?.maritalStatus?.toUpperCase() || "",
         education: employee.personalInfo?.education?.toUpperCase().replace(" ", "_") || "",
-        dateOfBirth: employee.personalInfo?.dob || "",
+        dateOfBirth: employee.personalInfo?.dob ? formatDisplayDate(employee.personalInfo.dob) : "",
         mobile: employee.personalInfo?.phone || "",
         aadhaar: employee.identityInfo?.aadhaar || "",
         pan: employee.identityInfo?.pan || "",
@@ -73,7 +74,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
         <DialogTitle>Edit Employee Details</DialogTitle>
       </DialogHeader>
       <DialogContent className="max-h-[80vh] overflow-y-auto pr-4">
-        <form id="edit-employee-form" onSubmit={handleSubmit(onSave)} className="space-y-6">
+        <form id="edit-employee-form" onSubmit={handleSubmit(values => onSave({ ...values, joiningDate: parseDisplayDate(values.joiningDate), dateOfBirth: parseDisplayDate(values.dateOfBirth) }))} className="space-y-6">
           
           {/* Employment */}
           <div className="space-y-4">
@@ -88,7 +89,8 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
               </div>
               <div className="space-y-1">
                 <Label>Joining Date</Label>
-                <Input type="date" {...register("joiningDate")} disabled={isLoading} />
+                <Input placeholder="DD-MM-YYYY" maxLength={10} {...register("joiningDate", { validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." })} disabled={isLoading} />
+                {errors.joiningDate && <p role="alert" className="text-xs text-red-600">{String(errors.joiningDate.message)}</p>}
               </div>
             </div>
           </div>
@@ -102,7 +104,7 @@ export function EditEmployeeDialog({ open, onOpenChange, employee, onSave, isLoa
               <div className="space-y-1"><Label>Father's Name</Label><Input {...register("fatherName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Mother's Name</Label><Input {...register("motherName")} disabled={isLoading} /></div>
               <div className="space-y-1"><Label>Husband's Name</Label><Input {...register("husbandName")} disabled={isLoading} /></div>
-              <div className="space-y-1"><Label>Date of Birth</Label><Input type="date" {...register("dateOfBirth")} disabled={isLoading} /></div>
+              <div className="space-y-1"><Label>Date of Birth</Label><Input placeholder="DD-MM-YYYY" maxLength={10} {...register("dateOfBirth", { validate: value => !!parseDisplayDate(value) || "Enter a valid date (DD-MM-YYYY)." })} disabled={isLoading} />{errors.dateOfBirth && <p role="alert" className="text-xs text-red-600">{String(errors.dateOfBirth.message)}</p>}</div>
               <div className="space-y-1"><Label>Mobile Number</Label><Input {...register("mobile")} disabled={isLoading} maxLength={10} /></div>
             </div>
           </div>
