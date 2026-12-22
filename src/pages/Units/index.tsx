@@ -1,3 +1,4 @@
+import { formatLocalDisplayDate } from "../../utils/dataFormatter";
 import { useState, useEffect } from "react";
 import { Edit, Trash2, Plus, Search } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -135,7 +136,7 @@ export default function Units() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">{new Date(unit.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">{formatLocalDisplayDate(unit.createdAt)}</TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap">
                       <div className="flex justify-center items-center gap-1.5">
                         <Button className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(unit)} size="sm" variant="ghost">

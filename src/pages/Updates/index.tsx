@@ -10,7 +10,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { UpdateFilters } from "./components/UpdateFilters";
 import { ViewUpdateDialog } from "./components/ViewUpdateDialog";
 import { useUpdateRequests } from "../../hooks/useUpdateRequests";
-import { formatDisplayDate } from "../../utils/dataFormatter";
+import { formatDisplayDate, formatLocalDisplayDate } from "../../utils/dataFormatter";
 
 export default function Updates() {
   const [filters, setFilters] = useState({ page: 1, limit: 10, search: "", status: "ALL", category: "ALL" });
@@ -83,7 +83,7 @@ export default function Updates() {
                       </div>
                     </TableCell>
                     <TableCell className="py-3 align-middle text-center font-medium text-gray-700 dark:text-slate-300 whitespace-nowrap">{req.updateCategory.replace(/_/g, ' ')}</TableCell>
-                    <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">{new Date(req.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="py-3 align-middle text-center text-gray-500 dark:text-slate-400 whitespace-nowrap">{formatLocalDisplayDate(req.createdAt)}</TableCell>
                     <TableCell className="py-3 align-middle text-center whitespace-nowrap">
                       <div className="flex justify-center">{getStatusBadge(req.status)}</div>
                     </TableCell>

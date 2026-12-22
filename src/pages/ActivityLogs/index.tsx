@@ -1,3 +1,4 @@
+import { formatDisplayDateTime, formatDisplayDate } from "../../utils/dataFormatter";
 // File: src/pages/ActivityLogs/index.tsx
 import { useState } from "react";
 import { Search, Eye } from "lucide-react";
@@ -86,7 +87,7 @@ export default function ActivityLogs() {
                 data?.logs.map((log: any) => (
                   <TableRow key={log.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60 transition-colors">
                     <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">
-                      {new Date(log.createdAt).toLocaleString()}
+                      {formatDisplayDateTime(log.createdAt)}
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle">
                       <div className="flex flex-col items-center justify-center space-y-1">
@@ -155,11 +156,11 @@ export default function ActivityLogs() {
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-400 p-2 rounded border border-red-100 dark:border-red-900">
                     <span className="block text-[10px] uppercase font-bold text-red-500 mb-0.5">Old Value</span>
-                    <span className="break-all text-xs">{change.old ?? <i className="text-red-400">null</i>}</span>
+                    <span className="break-all text-xs">{(typeof change.old === "string" && /^(joiningDate|dateOfBirth|dob)$/i.test(change.field) ? formatDisplayDate(change.old) : change.old) ?? <i className="text-red-400">null</i>}</span>
                   </div>
                   <div className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-400 p-2 rounded border border-emerald-100 dark:border-emerald-900">
                     <span className="block text-[10px] uppercase font-bold text-emerald-500 mb-0.5">New Value</span>
-                    <span className="break-all text-xs">{change.new ?? <i className="text-emerald-400">null</i>}</span>
+                    <span className="break-all text-xs">{(typeof change.new === "string" && /^(joiningDate|dateOfBirth|dob)$/i.test(change.field) ? formatDisplayDate(change.new) : change.new) ?? <i className="text-emerald-400">null</i>}</span>
                   </div>
                 </div>
               </div>

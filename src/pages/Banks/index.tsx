@@ -1,3 +1,4 @@
+import { formatLocalDisplayDate } from "../../utils/dataFormatter";
 import { useState, useEffect } from "react";
 import { Edit, Trash2, Plus, Search } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/Card";
@@ -131,7 +132,7 @@ export default function Banks() {
                 paginatedBanks.map((bank) => (
                   <TableRow className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60 transition-colors border-gray-200 dark:border-slate-700" key={bank.id}>
                     <TableCell className="py-3 text-center align-middle font-medium text-sm text-gray-900 dark:text-slate-100 whitespace-normal break-words">{bank.name}</TableCell>
-                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap w-48">{new Date(bank.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap w-48">{formatLocalDisplayDate(bank.createdAt)}</TableCell>
                     <TableCell className="py-3 text-center align-middle whitespace-nowrap w-48">
                       <div className="flex justify-center items-center gap-1.5">
                         <Button variant="ghost" size="sm" className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors" onClick={() => handleOpenForm(bank)}>
