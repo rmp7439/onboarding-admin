@@ -5,6 +5,15 @@ import { type ReportFilters } from "../../../services/reportService";
 import { useUnits } from "../../../hooks/useUnits";
 import { useUsers } from "../../../hooks/useUsers";
 
+function daysInReportMonth(month?: string, year?: string): number {
+  if (month === "2") {
+    const y = Number(year);
+    const leap = !!year && y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+    return leap ? 29 : 28;
+  }
+  return ["4", "6", "9", "11"].includes(month || "") ? 30 : 31;
+}
+
 interface FilterPanelProps {
   filters: ReportFilters;
   setFilters: React.Dispatch<React.SetStateAction<ReportFilters>>;
@@ -22,16 +31,23 @@ const MONTHS = [
 export function FilterPanel({ filters, setFilters, onApply, onReset }: FilterPanelProps) {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: currentYear - 1997 + 1 }, (_, i) => (currentYear - i).toString());
-  const days = Array.from({ length: 31 }, (_, i) => (i + 1).toString());
+  const days = Array.from({ length: daysInReportMonth(filters.month, filters.year) }, (_, i) => (i + 1).toString());
 
   const { data: units = [] } = useUnits();
   const { data: users = [] } = useUsers();
 
   const handleChange = (key: keyof ReportFilters, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    setFilters((prev) => {
+      const next = { ...prev, [key]: value };
+      // Clear an impossible selection rather than silently selecting a different date.
+      if (next.day && Number(next.day) > daysInReportMonth(next.month, next.year)) {
+        next.day = "";
+      }
+      return next;
+    });
   };
 
-  const isInvalid = (filters.day && (!filters.month || !filters.year)) || (filters.month && !filters.year);
+  const isInvalid = (filters.day && (!filters.month || !filters.year || !days.includes(filters.day))) || (filters.month && !filters.year);
 
   return (
     <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm space-y-6 transition-colors">
