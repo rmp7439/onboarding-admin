@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Eye, Check, X, RotateCcw, Tag } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useEmployeeSearch } from "../../hooks/useEmployeeSearch";
 import { Card } from "../../components/ui/Card";
 import {
   Table,
@@ -40,49 +41,20 @@ export default function Employees() {
   const assignCodeMutation = useAssignEmployeeCode();
   const { toast } = useToast();
 
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const searchQuery = searchParams.get("search") || "";
+  const { searchParams, searchQuery, setSearchQuery, updateParams, reset, debouncedSearch } = useEmployeeSearch();
   const joiningDate = searchParams.get("date") || "";
   const statusFilter = searchParams.get("status") || "ALL";
   const unitFilter = searchParams.get("unit") || "ALL";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
 
-  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [returningId, setReturningId] = useState<string | null>(null);
   const [assigningEmployee, setAssigningEmployee] = useState<{ id: string; name: string; code: string } | null>(null);
 
-  const updateParams = (key: string, value: string) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value && value !== "ALL") {
-          next.set(key, value);
-        } else {
-          next.delete(key);
-        }
-        if (key !== "page") {
-          next.delete("page");
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const setSearchQuery = (val: string) => updateParams("search", val);
   const setJoiningDate = (val: string) => updateParams("date", val);
   const setStatusFilter = (val: string) => updateParams("status", val);
   const setUnitFilter = (val: string) => updateParams("unit", val);
   const setCurrentPage = (val: number) => updateParams("page", val.toString());
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-    }, 300);
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
 
   const {
     data: employees,
@@ -192,8 +164,7 @@ export default function Employees() {
   );
 
   const handleRefresh = () => {
-    setSearchParams({}, { replace: true });
-    setDebouncedSearch("");
+    reset();
     refetch();
   };
 
