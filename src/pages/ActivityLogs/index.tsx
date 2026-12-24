@@ -87,7 +87,7 @@ export default function ActivityLogs() {
                 data?.logs.map((log: any) => (
                   <TableRow key={log.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60 transition-colors">
                     <TableCell className="py-3 text-center align-middle text-sm text-gray-600 dark:text-slate-400 whitespace-nowrap">
-                      {formatDisplayDateTime(log.createdAt)}
+                      {formatDisplayDateTime(log.createdAt).replace(/ IST$/, "")}
                     </TableCell>
                     <TableCell className="py-3 text-center align-middle">
                       <div className="flex flex-col items-center justify-center space-y-1">
