@@ -1,4 +1,4 @@
-import { formatDisplayDate } from "../utils/dataFormatter";
+import { formatLocalDisplayDate } from "../utils/dataFormatter";
 import { useMutation } from '@tanstack/react-query';
 import { exportEmployeeExcel, downloadEmployeePdf, exportBulkPdf, type ReportFilters } from '../services/reportService';import { useToast } from './useToast';
 import { apiClient } from '../api/axios';
@@ -21,7 +21,7 @@ export const useExportExcel = () => {
   return useMutation({
     mutationFn: (filters: ReportFilters) => exportEmployeeExcel(filters),
     onSuccess: (blob) => {
-      triggerDownload(blob, `Employee_Report_${formatDisplayDate(new Date().toISOString())}.xlsx`);
+      triggerDownload(blob, `Employee_Report_${formatLocalDisplayDate(new Date().toISOString())}.xlsx`);
       toast("Excel report downloaded successfully.", "success");
     },
     onError: (error: unknown) => {
@@ -72,7 +72,7 @@ export const useExportUpdatesExcel = () => {
       return response.data;
     },
     onSuccess: (blob) => {
-      triggerDownload(blob, `Update_Requests_Report_${formatDisplayDate(new Date().toISOString())}.xlsx`);
+      triggerDownload(blob, `Update_Requests_Report_${formatLocalDisplayDate(new Date().toISOString())}.xlsx`);
       toast("Excel report downloaded successfully.", "success");
     },
     onError: () => toast("Failed to generate Excel report.", "error")

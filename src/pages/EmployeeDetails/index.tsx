@@ -16,7 +16,7 @@ import { useEmployee } from "../../hooks/useEmployee";
 import { triggerDownload } from "../../hooks/useReports";
 import { EditEmployeeDialog } from "./components/EditEmployeeDialog";
 import { useAdminUpdateEmployee } from "../../hooks/useEmployeeMutations";
-import { formatDisplayDate } from "../../utils/dataFormatter";
+import { formatDisplayDate, formatLocalDisplayDate } from "../../utils/dataFormatter";
 import { convertCircularBlobToSquarePassport } from "../../utils/imageProcessing";
 
 const PREFERRED_DOC_ORDER = [
@@ -210,7 +210,7 @@ export default function EmployeeDetails() {
                 />
                 <DetailRow
                   label="Application Date"
-                  value={formatDisplayDate(employmentInfo?.applicationDate)}
+                  value={formatLocalDisplayDate(employmentInfo?.applicationDate)}
                 />
                 <DetailRow
                   label="Status"

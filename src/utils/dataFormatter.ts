@@ -34,12 +34,9 @@ export function formatDisplayDateTime(dateString: string | null | undefined): st
     const dateObj = new Date(dateString);
     if (isNaN(dateObj.getTime())) return "-";
     
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const y = dateObj.getFullYear();
-    const time = dateObj.toLocaleTimeString();
-    
-    return `${d}-${m}-${y} ${time}`;
+    const iso = new Date(dateObj.getTime() + 330 * 60 * 1000).toISOString();
+    const date = iso.slice(0, 10).split("-").reverse().join("-");
+    return `${date} ${iso.slice(11, 19)} IST`;
   } catch {
     return "-";
   }
@@ -54,7 +51,11 @@ export function parseDisplayDate(value: string): string | null {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso ? iso : null;
 }
 
-/** Keep the previous browser-local calendar day for timestamps. */
+/** Display the Indian business date for timestamps. */
 export function formatLocalDisplayDate(value: string | null | undefined): string {
   return formatDisplayDateTime(value).split(" ")[0];
+}
+
+export function currentIstYear(): number {
+  return Number(formatLocalDisplayDate(new Date().toISOString()).slice(-4));
 }
