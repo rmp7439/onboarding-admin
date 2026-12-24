@@ -1,3 +1,4 @@
+import { currentIstYear } from "../../../utils/dataFormatter";
 import { Label } from "../../../components/ui/Label";
 import { Button } from "../../../components/ui/Button";
 import { Select } from "../../../components/ui/Select";
@@ -29,7 +30,7 @@ const MONTHS = [
 ];
 
 export function FilterPanel({ filters, setFilters, onApply, onReset }: FilterPanelProps) {
-  const currentYear = new Date().getFullYear();
+  const currentYear = currentIstYear();
   const years = Array.from({ length: currentYear - 1997 + 1 }, (_, i) => (currentYear - i).toString());
   const days = Array.from({ length: daysInReportMonth(filters.month, filters.year) }, (_, i) => (i + 1).toString());
 

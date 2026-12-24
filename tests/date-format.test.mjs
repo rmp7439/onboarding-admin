@@ -16,10 +16,10 @@ test("strict edit validation round trips without timezone changes", () => {
   assert.equal(parseDisplayDate("29-02-2024"), "2024-02-29");
   for (const bad of ["29-02-2025", "31-04-2026", "00-12-2026", "12-13-2026", "1-2-2026", "01-01-0000", "2026-01-02", ""]) assert.equal(parseDisplayDate(bad), null, bad);
 });
-test("timestamps preserve local time and use hyphenated dates", () => {
-  const date = new Date(2026, 11, 22, 14, 15, 16).toISOString();
-  assert.equal(formatLocalDisplayDate(date), "22-12-2026");
-  assert.match(formatDisplayDateTime(date), /^22-12-2026 /);
+test("timestamps always use IST across browser time zones", () => {
+  const date = "2026-12-22T20:00:00Z";
+  assert.equal(formatLocalDisplayDate(date), "23-12-2026");
+  assert.equal(formatDisplayDateTime(date), "23-12-2026 01:30:00 IST");
 });
 
 test("all example table dates use padded day-month-year in the browser locale", () => {
@@ -28,7 +28,7 @@ test("all example table dates use padded day-month-year in the browser locale", 
     ["2026-11-25", "25-11-2026"], ["2026-07-25", "25-07-2026"],
     ["2026-07-22", "22-07-2026"], ["2026-08-22", "22-08-2026"],
   ]) {
-    const local = new Date(iso + "T12:00:00");
+    const local = new Date(iso + "T12:00:00+05:30");
     assert.equal(formatLocalDisplayDate(local.toISOString()), expected);
   }
   assert.equal(formatDisplayDate("2026-02-31"), "-");

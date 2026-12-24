@@ -15,6 +15,7 @@ runInNewContext(compiled, {
   exports,
   require: (name) => {
     if (name === "react/jsx-runtime") return require(name);
+    if (name.endsWith("/dataFormatter")) return { currentIstYear: () => 2026 };
     if (name.endsWith("/useUnits")) return { useUnits: () => ({ data: [] }) };
     if (name.endsWith("/useUsers")) return { useUsers: () => ({ data: [] }) };
     for (const component of ["Select", "Label", "Button"]) {

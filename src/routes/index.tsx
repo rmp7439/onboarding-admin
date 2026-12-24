@@ -9,6 +9,7 @@ import Employees from "../pages/Employees";
 import EmployeeDetails from "../pages/EmployeeDetails";
 import EmployeeDocuments from "../pages/EmployeeDocuments";
 import Reports from "../pages/Reports";
+import ReportDocumentViewer from "../pages/Reports/ReportDocumentViewer";
 import Users from "../pages/Users";
 import Units from "../pages/Units/index";
 import NotFound from "../pages/NotFound";
@@ -66,6 +67,8 @@ export const router = createBrowserRouter([
             path: "reports",
             element: <Reports />,
           },
+          { path: "reports/document/:docId", element: <ReportDocumentViewer /> },
+          { path: "reports/document/:docId/all", element: <ReportDocumentViewer all /> },
           {
             path: "users",
             element: <Users />,
