@@ -21,7 +21,7 @@ import {
 } from "../../../hooks/useEmployeeMutations";
 import { useToast } from "../../../hooks/useToast";
 import { useAuth } from "../../../hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export function ActionPanel({
   employeeId,
@@ -45,6 +45,7 @@ export function ActionPanel({
 
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const deleteMutation = useDeleteEmployee();
 
   const canDelete = user?.role === "DEV" || user?.role === "SUPER_ADMIN";
@@ -55,7 +56,12 @@ export function ActionPanel({
       onSuccess: () => {
         toast("Employee permanently deleted.", "success");
         setIsDeleteOpen(false);
-        navigate("/employees");
+        // Restore the applied list filters, or use the normal list for a direct detail link.
+        const previousSearch = location.state?.employeeListSearch;
+        const search = typeof previousSearch === "string" && previousSearch
+          ? `?${previousSearch}`
+          : "";
+        navigate({ pathname: "/employees", search }, { replace: true });
       },
       onError: (err: any) => {
         setDeleteError(getErrorMessage(err));
