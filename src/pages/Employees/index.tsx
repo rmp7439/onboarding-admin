@@ -59,6 +59,7 @@ export default function Employees() {
   const {
     data: employees,
     isLoading,
+    isFetching,
     isError,
     refetch,
   } = useEmployees(debouncedSearch);
@@ -153,10 +154,12 @@ export default function Employees() {
   const totalPages = Math.ceil(filteredEmployees.length / ITEMS_PER_PAGE) || 1;
 
   useEffect(() => {
-    if (currentPage > totalPages && totalPages > 0) {
-      setCurrentPage(1);
+    // On return from a detail page, wait for the refreshed list before
+    // adjusting a page that may no longer exist after a deletion.
+    if (!isLoading && !isFetching && !isError && employees && currentPage > totalPages) {
+      updateParams("page", totalPages.toString());
     }
-  }, [totalPages, currentPage]);
+  }, [totalPages, currentPage, isLoading, isFetching, isError, employees, updateParams]);
 
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
@@ -263,7 +266,9 @@ export default function Employees() {
                         <Button
                           variant="ghost"
                           className="h-8 px-2.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors"
-                          onClick={() => navigate(`/employees/${employee.id}`)}
+                          onClick={() => navigate(`/employees/${employee.id}`, {
+                            state: { employeeListSearch: searchParams.toString() },
+                          })}
                         >
                           <Eye className="mr-1.5 h-4 w-4" /> View
                         </Button>
